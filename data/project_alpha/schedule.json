@@ -1,0 +1,94 @@
+{
+  "project": "Project Alpha (synthetic data center)",
+  "activities": [
+    {
+      "id": "A-100",
+      "name": "Site mobilization",
+      "duration": 30,
+      "preds": []
+    },
+    {
+      "id": "A-110",
+      "name": "Foundations",
+      "duration": 90,
+      "preds": [
+        "A-100"
+      ]
+    },
+    {
+      "id": "A-120",
+      "name": "Structure and envelope",
+      "duration": 150,
+      "preds": [
+        "A-110"
+      ]
+    },
+    {
+      "id": "A-130",
+      "name": "Electrical rough-in",
+      "duration": 40,
+      "preds": [
+        "A-120"
+      ]
+    },
+    {
+      "id": "A-140",
+      "name": "Install transformers",
+      "duration": 20,
+      "preds": [
+        "A-130"
+      ]
+    },
+    {
+      "id": "A-150",
+      "name": "Install switchgear and switchboards",
+      "duration": 30,
+      "preds": [
+        "A-130"
+      ]
+    },
+    {
+      "id": "A-160",
+      "name": "Install UPS",
+      "duration": 25,
+      "preds": [
+        "A-130"
+      ]
+    },
+    {
+      "id": "A-170",
+      "name": "Install chillers (Level 3 plant room)",
+      "duration": 25,
+      "preds": [
+        "A-120"
+      ]
+    },
+    {
+      "id": "A-180",
+      "name": "Cable and terminations",
+      "duration": 40,
+      "preds": [
+        "A-140",
+        "A-150",
+        "A-160"
+      ]
+    },
+    {
+      "id": "A-190",
+      "name": "Testing and commissioning",
+      "duration": 60,
+      "preds": [
+        "A-180",
+        "A-170"
+      ]
+    },
+    {
+      "id": "A-200",
+      "name": "Energization milestone",
+      "duration": 0,
+      "preds": [
+        "A-190"
+      ]
+    }
+  ]
+}

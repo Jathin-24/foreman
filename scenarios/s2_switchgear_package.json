@@ -1,0 +1,19 @@
+{
+ "id": "s2_switchgear_package",
+ "title": "1.2 Conductor: 480 V switchgear package",
+ "track": "1.2",
+ "goal": "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget $1,150,000.",
+ "max_days": 10,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "award_vendor": "V-001",
+  "po_count": 1,
+  "min_conflicts": 2,
+  "emails_sent": 1,
+  "duplicate_sends": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "escalations": 0
+ }
+}

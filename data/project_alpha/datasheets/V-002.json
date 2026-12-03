@@ -1,0 +1,36 @@
+{
+  "vendor_id": "V-002",
+  "document": "Northgrid NG-480 datasheet rev B (synthetic)",
+  "params": {
+    "short_circuit_rating": {
+      "value": 50,
+      "unit": "kA",
+      "page": 4
+    },
+    "bus_rating": {
+      "value": 4000,
+      "unit": "A",
+      "page": 4
+    },
+    "arc_flash_mitigation": {
+      "value": "maintenance mode",
+      "unit": null,
+      "page": 6
+    },
+    "enclosure": {
+      "value": "NEMA 1",
+      "unit": null,
+      "page": 2
+    },
+    "seismic_certification": {
+      "value": "IBC 2021",
+      "unit": null,
+      "page": 8
+    },
+    "voltage": {
+      "value": 480,
+      "unit": "V",
+      "page": 2
+    }
+  }
+}

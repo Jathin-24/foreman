@@ -1,0 +1,36 @@
+{
+  "vendor_id": "V-001",
+  "document": "Voltrix SG-4000 datasheet rev C (synthetic)",
+  "params": {
+    "short_circuit_rating": {
+      "value": 65,
+      "unit": "kA",
+      "page": 3
+    },
+    "bus_rating": {
+      "value": 4000,
+      "unit": "A",
+      "page": 3
+    },
+    "arc_flash_mitigation": {
+      "value": "maintenance mode",
+      "unit": null,
+      "page": 5
+    },
+    "enclosure": {
+      "value": "NEMA 1",
+      "unit": null,
+      "page": 2
+    },
+    "seismic_certification": {
+      "value": "IBC 2021",
+      "unit": null,
+      "page": 7
+    },
+    "voltage": {
+      "value": 480,
+      "unit": "V",
+      "page": 2
+    }
+  }
+}

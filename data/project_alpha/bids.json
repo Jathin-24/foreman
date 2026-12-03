@@ -1,0 +1,76 @@
+[
+  {
+    "vendor_id": "V-001",
+    "price": 1020000,
+    "lead_weeks": 34,
+    "inclusions": [
+      "4000A main-tie-main lineup with 24 feeder breakers",
+      "Revenue-grade metering and power monitoring",
+      "Arc-flash maintenance mode on all breakers",
+      "Factory witness test at manufacturer plant",
+      "Seismic certification to IBC 2021 included",
+      "Two (2) spare breakers"
+    ],
+    "exclusions": [
+      "Freight and offloading to site are excluded.",
+      "Onsite commissioning support is by others."
+    ],
+    "clarifications": [
+      "Pricing valid 45 days.",
+      "Lead time starts upon approved submittals."
+    ],
+    "terms": {
+      "down_payment_pct": 30,
+      "validity_days": 45
+    }
+  },
+  {
+    "vendor_id": "V-002",
+    "price": 1085000,
+    "lead_weeks": 30,
+    "inclusions": [
+      "4000A lineup with 24 feeder breakers",
+      "Metering and power monitoring",
+      "Arc-flash maintenance mode",
+      "Factory witness test",
+      "Freight to site included",
+      "Commissioning support included (5 days)"
+    ],
+    "exclusions": [
+      "Spare breakers are not included.",
+      "Seismic certification available at additional cost."
+    ],
+    "clarifications": [
+      "Pricing valid 30 days.",
+      "Lead time starts upon approved submittals."
+    ],
+    "terms": {
+      "down_payment_pct": 20,
+      "validity_days": 30
+    }
+  },
+  {
+    "vendor_id": "V-003",
+    "price": 880000,
+    "lead_weeks": 38,
+    "inclusions": [
+      "4000A main-tie-main lineup with 24 feeder breakers",
+      "Metering and power monitoring",
+      "Arc-flash mitigation provided as standard"
+    ],
+    "exclusions": [
+      "Factory witness test excluded.",
+      "FOB factory; freight and offloading excluded.",
+      "Commissioning by others.",
+      "Seismic certification excluded."
+    ],
+    "clarifications": [
+      "Pricing valid 14 days.",
+      "Lead time from order date."
+    ],
+    "terms": {
+      "down_payment_pct": 50,
+      "validity_days": 14
+    }
+  }
+]

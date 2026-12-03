@@ -1,0 +1,31 @@
+{
+  "vendor_id": "V-003",
+  "document": "Cobalt CX-480 datasheet rev A (synthetic)",
+  "params": {
+    "short_circuit_rating": {
+      "value": 65000,
+      "unit": "A",
+      "page": 3
+    },
+    "bus_rating": {
+      "value": 4000,
+      "unit": "A",
+      "page": 3
+    },
+    "enclosure": {
+      "value": "NEMA 3R",
+      "unit": null,
+      "page": 2
+    },
+    "seismic_certification": {
+      "value": "IBC 2021",
+      "unit": null,
+      "page": 6
+    },
+    "voltage": {
+      "value": 480,
+      "unit": "V",
+      "page": 2
+    }
+  }
+}

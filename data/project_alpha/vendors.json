@@ -1,0 +1,103 @@
+[
+  {
+    "id": "V-001",
+    "name": "Voltrix Power Systems (synthetic)",
+    "trade": "switchgear",
+    "email": "projects@voltrix.example",
+    "sim": {
+      "chase": {
+        "delay": 1,
+        "text": "Thanks for the note on {ids}. We will resubmit by {promise}."
+      },
+      "po": {
+        "delay": 1,
+        "text": "Purchase order {po} received and acknowledged. Production slot confirmation to follow."
+      }
+    },
+    "promise_iso": "2026-12-12"
+  },
+  {
+    "id": "V-002",
+    "name": "Northgrid Electric (synthetic)",
+    "trade": "switchgear",
+    "email": "sales@northgrid.example",
+    "sim": {
+      "chase": {
+        "delay": 2,
+        "text": "We will resubmit {ids} by {promise}."
+      },
+      "po": {
+        "delay": 2,
+        "text": "Purchase order {po} received."
+      }
+    },
+    "promise_iso": "2026-12-12"
+  },
+  {
+    "id": "V-003",
+    "name": "Cobalt Switchworks (synthetic)",
+    "trade": "switchboards",
+    "email": "orders@cobalt.example",
+    "sim": {
+      "chase": null,
+      "po": null
+    },
+    "promise_iso": null
+  },
+  {
+    "id": "V-004",
+    "name": "Aerolift UPS Co. (synthetic)",
+    "trade": "ups",
+    "email": "submittals@aerolift.example",
+    "sim": {
+      "chase": {
+        "delay": 1,
+        "text": "Apologies for the delay. Revised {ids} will be sent by {promise}."
+      },
+      "po": null
+    },
+    "promise_iso": "2026-12-10"
+  },
+  {
+    "id": "V-005",
+    "name": "Glacier Cooling Inc. (synthetic)",
+    "trade": "chillers",
+    "email": "pm@glacier.example",
+    "sim": {
+      "chase": {
+        "delay": 3,
+        "text": "Understood. {ids} will be resubmitted on {promise}."
+      },
+      "po": null
+    },
+    "promise_iso": "2026-12-09"
+  },
+  {
+    "id": "V-006",
+    "name": "Pinnacle Fire Systems (synthetic)",
+    "trade": "fire alarm",
+    "email": "docs@pinnacle.example",
+    "sim": {
+      "chase": {
+        "delay": 1,
+        "text": "Resubmitting {ids} by {promise}."
+      },
+      "po": null
+    },
+    "promise_iso": "2026-12-08"
+  },
+  {
+    "id": "V-007",
+    "name": "Titan Transformers (synthetic)",
+    "trade": "transformers",
+    "email": "projects@titan.example",
+    "sim": {
+      "chase": {
+        "delay": 2,
+        "text": "Thanks for the reminder. We will resubmit {ids} by {promise}."
+      },
+      "po": null
+    },
+    "promise_iso": "2026-12-14"
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "id": "26_13_00",
+  "title": "480 V switchgear",
+  "requirements": [
+    {
+      "ref": "26 13 00 \u00a72.2.A",
+      "parameter": "short_circuit_rating",
+      "label": "Short-circuit rating",
+      "op": ">=",
+      "value": 65,
+      "unit": "kA"
+    },
+    {
+      "ref": "26 13 00 \u00a72.3.B",
+      "parameter": "bus_rating",
+      "label": "Main bus rating",
+      "op": ">=",
+      "value": 4000,
+      "unit": "A"
+    },
+    {
+      "ref": "26 13 00 \u00a72.5.C",
+      "parameter": "arc_flash_mitigation",
+      "label": "Arc-flash mitigation",
+      "op": "==",
+      "value": "maintenance mode",
+      "unit": null
+    },
+    {
+      "ref": "26 13 00 \u00a72.6.A",
+      "parameter": "enclosure",
+      "label": "Enclosure type",
+      "op": "in",
+      "value": [
+        "NEMA 1",
+        "NEMA 3R"
+      ],
+      "unit": null
+    },
+    {
+      "ref": "26 13 00 \u00a72.7.A",
+      "parameter": "seismic_certification",
+      "label": "Seismic certification",
+      "op": "==",
+      "value": "IBC 2021",
+      "unit": null
+    },
+    {
+      "ref": "26 13 00 \u00a72.1.A",
+      "parameter": "voltage",
+      "label": "System voltage",
+      "op": "==",
+      "value": 480,
+      "unit": "V"
+    }
+  ]
+}

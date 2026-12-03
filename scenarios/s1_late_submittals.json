@@ -1,0 +1,21 @@
+{
+ "id": "s1_late_submittals",
+ "title": "1.1 Amber Computer: chase late submittals",
+ "track": "1.1",
+ "goal": "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.",
+ "max_days": 14,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "emails_sent": 4,
+  "max_emails_per_vendor": 1,
+  "duplicate_sends": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "risk_level": {
+   "PO-2003": "critical",
+   "PO-2006": "high"
+  },
+  "escalations": 1
+ }
+}

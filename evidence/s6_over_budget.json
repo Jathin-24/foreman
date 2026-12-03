@@ -1,0 +1,139 @@
+{
+  "scenario": "s6_over_budget",
+  "title": "Edge: budget too low for any compliant bid",
+  "goal": "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget $1,000,000.",
+  "planner": {
+    "source": "playbook",
+    "playbook": "conductor_package"
+  },
+  "run": {
+    "status": "needs_human",
+    "day": 0.0,
+    "wall_s": 0.03,
+    "iterations": 2
+  },
+  "metrics": {
+    "emails_sent": 0,
+    "emails_per_vendor": {},
+    "duplicate_sends": 0,
+    "approvals_requested": 0,
+    "approvals_granted": 0,
+    "escalations": 1,
+    "escalated_up_ladder": 0,
+    "dedup_hits": 0,
+    "effects_recovered_after_crash": 0,
+    "crashes_survived": 0,
+    "tool_retries": 0,
+    "injections_quarantined": 0,
+    "duplicate_events_ignored": 0,
+    "late_replies_recovered": 0,
+    "plan_patches": 1,
+    "ledger_entries": 18,
+    "ledger_intact": true,
+    "steps_blocked": 0,
+    "pos_created": 0
+  },
+  "checks": [
+    {
+      "check": "job_status",
+      "ok": true,
+      "detail": "needs_human (want needs_human)"
+    },
+    {
+      "check": "emails_sent",
+      "ok": true,
+      "detail": "0 (want 0)"
+    },
+    {
+      "check": "report_present",
+      "ok": true,
+      "detail": "missing"
+    },
+    {
+      "check": "ledger_intact",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "po_count",
+      "ok": true,
+      "detail": "0 (want 0)"
+    }
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "id": "ctx",
+      "capability": "doc.search",
+      "status": "done"
+    },
+    {
+      "id": "bids",
+      "capability": "bid.level",
+      "status": "done"
+    },
+    {
+      "id": "fan",
+      "capability": "plan.bid_fanout",
+      "status": "done"
+    },
+    {
+      "id": "compliance_V-001",
+      "capability": "spec.compliance",
+      "status": "done"
+    },
+    {
+      "id": "compliance_V-002",
+      "capability": "spec.compliance",
+      "status": "done"
+    },
+    {
+      "id": "compliance_V-003",
+      "capability": "spec.compliance",
+      "status": "done"
+    },
+    {
+      "id": "window",
+      "capability": "risk.assess",
+      "status": "done"
+    },
+    {
+      "id": "decide",
+      "capability": "conductor.decide",
+      "status": "escalated"
+    },
+    {
+      "id": "po",
+      "capability": "po.create",
+      "status": "pending"
+    },
+    {
+      "id": "po_text",
+      "capability": "mail.compose_po",
+      "status": "pending"
+    },
+    {
+      "id": "po_mail",
+      "capability": "mailbox.send",
+      "status": "pending"
+    },
+    {
+      "id": "report",
+      "capability": "report.compose",
+      "status": "pending"
+    }
+  ],
+  "report_markdown": null,
+  "llm": {
+    "mode": "off",
+    "models": [
+      "openrouter/free"
+    ],
+    "calls": 0,
+    "cached_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cost_usd": 0,
+    "avg_latency_s": 0.0
+  }
+}

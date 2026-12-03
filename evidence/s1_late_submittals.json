@@ -1,0 +1,199 @@
+{
+  "scenario": "s1_late_submittals",
+  "title": "1.1 Amber Computer: chase late submittals",
+  "goal": "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.",
+  "planner": {
+    "source": "playbook",
+    "playbook": "chase_late_submittals"
+  },
+  "run": {
+    "status": "done",
+    "day": 3.0,
+    "wall_s": 0.09,
+    "iterations": 12
+  },
+  "metrics": {
+    "emails_sent": 4,
+    "emails_per_vendor": {
+      "V-003": 1,
+      "V-004": 1,
+      "V-005": 1,
+      "V-007": 1
+    },
+    "duplicate_sends": 0,
+    "approvals_requested": 4,
+    "approvals_granted": 4,
+    "escalations": 1,
+    "escalated_up_ladder": 0,
+    "dedup_hits": 0,
+    "effects_recovered_after_crash": 0,
+    "crashes_survived": 0,
+    "tool_retries": 0,
+    "injections_quarantined": 0,
+    "duplicate_events_ignored": 0,
+    "late_replies_recovered": 0,
+    "plan_patches": 1,
+    "ledger_entries": 55,
+    "ledger_intact": true,
+    "steps_blocked": 0,
+    "pos_created": 0
+  },
+  "checks": [
+    {
+      "check": "job_status",
+      "ok": true,
+      "detail": "done (want done)"
+    },
+    {
+      "check": "emails_sent",
+      "ok": true,
+      "detail": "4 (want 4)"
+    },
+    {
+      "check": "max_emails_per_vendor",
+      "ok": true,
+      "detail": {
+        "V-003": 1,
+        "V-004": 1,
+        "V-005": 1,
+        "V-007": 1
+      }
+    },
+    {
+      "check": "no_duplicate_sends",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "report_present",
+      "ok": true,
+      "detail": "report composed"
+    },
+    {
+      "check": "ledger_intact",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "escalations",
+      "ok": true,
+      "detail": "1 (want 1)"
+    },
+    {
+      "check": "risk_PO-2003",
+      "ok": true,
+      "detail": "critical (want critical)"
+    },
+    {
+      "check": "risk_PO-2006",
+      "ok": true,
+      "detail": "high (want high)"
+    }
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "id": "find",
+      "capability": "submittal_log.late",
+      "status": "done"
+    },
+    {
+      "id": "plan",
+      "capability": "plan.chase_fanout",
+      "status": "done"
+    },
+    {
+      "id": "chase_V-003",
+      "capability": "mailbox.send",
+      "status": "skipped"
+    },
+    {
+      "id": "chase_V-004",
+      "capability": "mailbox.send",
+      "status": "done"
+    },
+    {
+      "id": "chase_V-005",
+      "capability": "mailbox.send",
+      "status": "done"
+    },
+    {
+      "id": "chase_V-007",
+      "capability": "mailbox.send",
+      "status": "done"
+    },
+    {
+      "id": "log_SUB-12",
+      "capability": "submittal_log.update",
+      "status": "done"
+    },
+    {
+      "id": "log_SUB-14",
+      "capability": "submittal_log.update",
+      "status": "done"
+    },
+    {
+      "id": "log_SUB-15",
+      "capability": "submittal_log.update",
+      "status": "done"
+    },
+    {
+      "id": "log_SUB-17",
+      "capability": "submittal_log.update",
+      "status": "done"
+    },
+    {
+      "id": "log_SUB-19",
+      "capability": "submittal_log.update",
+      "status": "skipped"
+    },
+    {
+      "id": "lognr_SUB-12",
+      "capability": "submittal_log.update",
+      "status": "skipped"
+    },
+    {
+      "id": "lognr_SUB-14",
+      "capability": "submittal_log.update",
+      "status": "skipped"
+    },
+    {
+      "id": "lognr_SUB-15",
+      "capability": "submittal_log.update",
+      "status": "skipped"
+    },
+    {
+      "id": "lognr_SUB-17",
+      "capability": "submittal_log.update",
+      "status": "skipped"
+    },
+    {
+      "id": "lognr_SUB-19",
+      "capability": "submittal_log.update",
+      "status": "done"
+    },
+    {
+      "id": "risk",
+      "capability": "risk.assess",
+      "status": "done"
+    },
+    {
+      "id": "report",
+      "capability": "report.compose",
+      "status": "done"
+    }
+  ],
+  "report_markdown": "# Late submittals: status and schedule risk\n\n## Summary\n- Steps completed: 17 of 17 (this report excluded)\n- Emails sent: 4\n- Vendor replies received: 3; no reply yet or at deadline: 1\n\n## Overdue submittals\n| ID | Item | Vendor | Days late |\n|---|---|---|---|\n| SUB-12 | 2500 kVA padmount transformer | V-007 | 16 |\n| SUB-14 | 1 MW UPS system | V-004 | 12 |\n| SUB-15 | UPS battery cabinets | V-004 | 10 |\n| SUB-19 | 480 V switchboards | V-003 | 9 |\n| SUB-17 | Air-cooled chiller 1200 ton | V-005 | 8 |\n\n## Emails and responses\n| Vendor | Subject | Outcome |\n|---|---|---|\n| V-003 | Overdue submittals on Project Alpha: SUB-19 | no reply |\n| V-004 | Overdue submittals on Project Alpha: SUB-14, SUB-15 | replied day 1.0: promised 2026-12-10 |\n| V-005 | Overdue submittals on Project Alpha: SUB-17 | replied day 3.0: promised 2026-12-09 |\n| V-007 | Overdue submittals on Project Alpha: SUB-12 | replied day 2.0: promised 2026-12-14 |\n\n## Schedule risk (ranked, P50 / P90 arrival)\n| Order | Item | Level | Arrival P50 | Arrival P90 | Latest start | Project delay P50 (d) | Confidence |\n|---|---|---|---|---|---|---|---|\n| PO-2003 | 2500 kVA padmount transformers | **critical** | 2027-11-27 | 2028-01-27 | 2027-10-18 | 40 | 0.85 |\n| PO-2006 | 480 V switchboards | **high** | 2027-09-14 | 2027-10-27 | 2027-10-08 | 0 | 0.65 |\n| PO-2005 | Air-cooled chillers | **watch** | 2027-09-09 | 2027-10-07 | 2027-11-22 | 0 | 0.85 |\n| PO-2004 | 1 MW UPS systems | **low** | 2027-08-21 | 2027-09-12 | 2027-10-13 | 0 | 0.85 |\n\n### Recommended actions\n- **PO-2003 (critical):** Escalate V-007 to an executive contact, request expedite or partial shipment of 2500 kVA padmount transformers, evaluate alternates, and ask the scheduler to resequence downstream work.\n- **PO-2006 (high):** Get a firm date in writing, hold weekly check-ins, and pre-qualify an alternate supplier. Vendor has not answered: escalate by phone.\n- **PO-2005 (watch):** Monitor: confirm the resubmittal lands on the promised date; this item is consuming float.\n\n### Why (drivers)\n- PO-2003: vendor promised resubmittal 2026-12-14; SUB-12 is 19 days overdue; approval slips 28 days; historical transformer lead times overrun P50 x1.14, P90 x1.35 (n=12)\n- PO-2006: no vendor reply; assumed resubmittal in 7 days; SUB-19 is 12 days overdue; approval slips 19 days; historical switchboard lead times overrun P50 x1.07, P90 x1.25 (n=12)\n- PO-2005: vendor promised resubmittal 2026-12-09; SUB-17 is 11 days overdue; approval slips 15 days; historical chiller lead times overrun P50 x1.06, P90 x1.17 (n=12)\n\n### Assumptions\n- Submittal review takes 14 days.\n- Silent vendors are assumed to resubmit in 7 days.\n- Lead-time ratios come from synthetic history (docs/DATA.md).\n\n## Needs your attention\n- nothing pending\n\n## Sources\nhistory:chiller, history:switchboard, history:transformer, history:ups, po:PO-2003, po:PO-2004, po:PO-2005, po:PO-2006, reply:in-1-V-004, reply:in-2-V-005, reply:in-3-V-007, schedule:A-140, schedule:A-150, schedule:A-160, schedule:A-170, submittal_log:SUB-12, submittal_log:SUB-14, submittal_log:SUB-15, submittal_log:SUB-17, submittal_log:SUB-19",
+  "llm": {
+    "mode": "off",
+    "models": [
+      "openrouter/free"
+    ],
+    "calls": 0,
+    "cached_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cost_usd": 0,
+    "avg_latency_s": 0.0
+  }
+}

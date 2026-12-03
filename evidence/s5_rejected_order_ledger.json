@@ -1,0 +1,1063 @@
+[
+ {
+  "seq": 1,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "job_submitted",
+  "data": {
+   "goal": "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget $1,150,000.",
+   "plan": [
+    {
+     "capability": "doc.search",
+     "id": "ctx",
+     "inputs": {
+      "k": 4,
+      "query": "480V switchgear spec requirements RFQ scope"
+     },
+     "rationale": "Gather the governing spec and RFQ before comparing anything."
+    },
+    {
+     "capability": "bid.level",
+     "depends_on": [
+      "ctx"
+     ],
+     "id": "bids",
+     "inputs": {
+      "package": "RFQ-480V-01"
+     },
+     "rationale": "Level bids on a common scope and surface hidden exclusions."
+    },
+    {
+     "capability": "plan.bid_fanout",
+     "depends_on": [
+      "bids"
+     ],
+     "id": "fan",
+     "inputs": {
+      "leveled": "$bids.output"
+     },
+     "rationale": "Every bidder needs a spec check and a delivery check before award."
+    },
+    {
+     "capability": "conductor.decide",
+     "depends_on": [
+      "fan"
+     ],
+     "id": "decide",
+     "inputs": {
+      "activity": "A-150",
+      "budget": 1150000.0,
+      "leveled": "$bids.output",
+      "order_by_iso": "2027-03-15"
+     },
+     "rationale": "Cross-examine the specialists and pick an award only if spec, budget and schedule hold up."
+    },
+    {
+     "capability": "po.create",
+     "depends_on": [
+      "decide"
+     ],
+     "id": "po",
+     "idempotency_key": "po:RFQ-480V-01",
+     "if": "$decide.output.award",
+     "inputs": {
+      "activity": "A-150",
+      "amount": "$decide.output.award.bid_price",
+      "budget": 1150000.0,
+      "budget_check_amount": "$decide.output.award.adjusted_price",
+      "category": "switchgear",
+      "item": "480 V switchgear package",
+      "rfq": "RFQ-480V-01",
+      "vendor_id": "$decide.output.award.vendor_id"
+     },
+     "rationale": "Place the order with the selected, compliant vendor (needs sign-off)."
+    },
+    {
+     "capability": "mail.compose_po",
+     "depends_on": [
+      "po"
+     ],
+     "id": "po_text",
+     "if": "$decide.output.award",
+     "inputs": {
+      "po": "$po.output"
+     },
+     "rationale": "Draft the PO transmittal from the PO record (templated)."
+    },
+    {
+     "capability": "mailbox.send",
+     "depends_on": [
+      "po_text"
+     ],
+     "id": "po_mail",
+     "idempotency_key": "pomail:RFQ-480V-01",
+     "if": "$decide.output.award",
+     "inputs": "$po_text.output",
+     "rationale": "Transmit the PO and wait for the vendor's acknowledgement.",
+     "wait_for": {
+      "deadline_days": 3,
+      "event": "reply",
+      "match": {
+       "from": "$decide.output.award.vendor_id"
+      }
+     }
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "po_mail"
+     ],
+     "id": "report",
+     "inputs": {
+      "title": "480 V switchgear package: award recommendation and order"
+     },
+     "rationale": "Explain how the result was reached, with sources.",
+     "run_when": "settled"
+    }
+   ],
+   "planner": {
+    "playbook": "conductor_package",
+    "source": "playbook"
+   }
+  }
+ },
+ {
+  "seq": 2,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "doc.search",
+   "inputs": {
+    "k": 4,
+    "query": "480V switchgear spec requirements RFQ scope"
+   },
+   "step": "ctx"
+  }
+ },
+ {
+  "seq": 3,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "doc.search",
+   "confidence": 0.9,
+   "sources": [
+    "doc:rfq_480v.md#L1",
+    "doc:26_13_00_switchgear.md#L1",
+    "doc:rfq_480v.md#L3",
+    "doc:rfq_480v.md#L4"
+   ],
+   "step": "ctx"
+  }
+ },
+ {
+  "seq": 4,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "bid.level",
+   "inputs": {
+    "package": "RFQ-480V-01"
+   },
+   "step": "bids"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "bid.level",
+   "confidence": 0.72,
+   "sources": [
+    "bid:V-001",
+    "bid:V-002",
+    "bid:V-003",
+    "rfq:RFQ-480V-01",
+    "scope_adders"
+   ],
+   "step": "bids"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "plan.bid_fanout",
+   "inputs": {
+    "leveled": {
+     "assumptions": [
+      "Adders for excluded scope are planning allowances (scope_adders.json), not quotes."
+     ],
+     "bids": [
+      {
+       "adders": {
+        "S5": 18000,
+        "S6": 35000,
+        "S7": 22000,
+        "S8": 45000,
+        "S9": 28000
+       },
+       "adjusted_price": 1028000,
+       "bid_price": 880000,
+       "evidence": [
+        {
+         "scope": "S5",
+         "source": "bid:V-003#exclusions[0]",
+         "text": "Factory witness test excluded."
+        },
+        {
+         "scope": "S6",
+         "source": "bid:V-003#exclusions[3]",
+         "text": "Seismic certification excluded."
+        },
+        {
+         "scope": "S7",
+         "source": "bid:V-003#exclusions[1]",
+         "text": "FOB factory; freight and offloading excluded."
+        },
+        {
+         "scope": "S8",
+         "source": "bid:V-003#exclusions[2]",
+         "text": "Commissioning by others."
+        }
+       ],
+       "excluded": [
+        "S5",
+        "S6",
+        "S7",
+        "S8"
+       ],
+       "extra_days": 0,
+       "flags": [
+        "down payment 50% exceeds 30% guideline",
+        "bid valid only 14 days",
+        "scope not addressed: S9"
+       ],
+       "lead_weeks": 38,
+       "rank": 1,
+       "scope": [
+        {
+         "id": "S1",
+         "name": "4000 A main-tie-main lineup",
+         "status": "included"
+        },
+        {
+         "id": "S2",
+         "name": "24 feeder breakers",
+         "status": "included"
+        },
+        {
+         "id": "S3",
+         "name": "Metering and power monitoring",
+         "status": "included"
+        },
+        {
+         "id": "S4",
+         "name": "Arc-flash mitigation (maintenance mode)",
+         "status": "included"
+        },
+        {
+         "id": "S5",
+         "name": "Factory witness test",
+         "status": "excluded"
+        },
+        {
+         "id": "S6",
+         "name": "Seismic certification (IBC 2021)",
+         "status": "excluded"
+        },
+        {
+         "id": "S7",
+         "name": "Freight and offloading to site",
+         "status": "excluded"
+        },
+        {
+         "id": "S8",
+         "name": "Onsite commissioning support",
+         "status": "excluded"
+        },
+        {
+         "id": "S9",
+         "name": "Two spare breakers",
+         "status": "unaddressed"
+        }
+       ],
+       "sources": [
+        "bid:V-003",
+        "rfq:RFQ-480V-01",
+        "scope_adders"
+       ],
+       "unaddressed": [
+        "S9"
+       ],
+       "unpriced_gaps": [],
+       "vendor_id": "V-003"
+      },
+      {
+       "adders": {
+        "S7": 22000,
+        "S8": 45000
+       },
+       "adjusted_price": 1087000,
+       "bid_price": 1020000,
+       "evidence": [
+        {
+         "scope": "S7",
+         "source": "bid:V-001#exclusions[0]",
+         "text": "Freight and offloading to site are excluded."
+        },
+        {
+         "scope": "S8",
+         "source": "bid:V-001#exclusions[1]",
+         "text": "Onsite commissioning support is by others."
+        }
+       ],
+       "excluded": [
+        "S7",
+        "S8"
+       ],
+       "extra_days": 14,
+       "flags": [
+        "lead time starts only after approved submittals (adds review cycle)"
+       ],
+       "lead_weeks": 34,
+       "rank": 2,
+       "scope": [
+        {
+         "id": "S1",
+         "name": "4000 A main-tie-main lineup",
+         "status": "included"
+        },
+        {
+         "id": "S2",
+         "name": "24 feeder breakers",
+         "status": "included"
+        },
+        {
+         "id": "S3",
+         "name": "Metering and power monitoring",
+         "status": "included"
+        },
+        {
+         "id": "S4",
+         "name": "Arc-flash mitigation (maintenance mode)",
+         "status": "included"
+        },
+        {
+         "id": "S5",
+         "name": "Factory witness test",
+         "status": "included"
+        },
+        {
+         "id": "S6",
+         "name": "Seismic certification (IBC 2021)",
+         "status": "included"
+        },
+        {
+         "id": "S7",
+         "name": "Freight and offloading to site",
+         "status": "excluded"
+        },
+        {
+         "id": "S8",
+         "name": "Onsite commissioning support",
+         "status": "excluded"
+        },
+        {
+         "id": "S9",
+         "name": "Two spare breakers",
+         "status": "included"
+        }
+       ],
+       "sources": [
+        "bid:V-001",
+        "rfq:RFQ-480V-01",
+        "scope_adders"
+       ],
+       "unaddressed": [],
+       "unpriced_gaps": [],
+       "vendor_id": "V-001"
+      },
+      {
+       "adders": {
+        "S6": 35000,
+        "S9": 28000
+       },
+       "adjusted_price": 1148000,
+       "bid_price": 1085000,
+       "evidence": [
+        {
+         "scope": "S6",
+         "source": "bid:V-002#exclusions[1]",
+         "text": "Seismic certification available at additional cost."
+        },
+        {
+         "scope": "S9",
+         "source": "bid:V-002#exclusions[0]",
+         "text": "Spare breakers are not included."
+        }
+       ],
+       "excluded": [
+        "S6",
+        "S9"
+       ],
+       "extra_days": 14,
+       "flags": [
+        "lead time starts only after approved submittals (adds review cycle)"
+       ],
+       "lead_weeks": 30,
+       "rank": 3,
+       "scope": [
+        {
+         "id": "S1",
+         "name": "4000 A main-tie-main lineup",
+         "status": "included"
+        },
+        {
+         "id": "S2",
+         "name": "24 feeder breakers",
+         "status": "included"
+        },
+        {
+         "id": "S3",
+         "name": "Metering and power monitoring",
+         "status": "included"
+        },
+        {
+         "id": "S4",
+         "name": "Arc-flash mitigation (maintenance mode)",
+         "status": "included"
+        },
+        {
+         "id": "S5",
+         "name": "Factory witness test",
+         "status": "included"
+        },
+        {
+         "id": "S6",
+         "name": "Seismic certification (IBC 2021)",
+         "status": "excluded"
+        },
+        {
+         "id": "S7",
+         "name": "Freight and offloading to site",
+         "status": "included"
+        },
+        {
+         "id": "S8",
+         "name": "Onsite commissioning support",
+         "status": "included"
+        },
+        {
+         "id": "S9",
+         "name": "Two spare breakers",
+         "status": "excluded"
+        }
+       ],
+       "sources": [
+        "bid:V-002",
+        "rfq:RFQ-480V-01",
+        "scope_adders"
+       ],
+       "unaddressed": [],
+       "unpriced_gaps": [],
+       "vendor_id": "V-002"
+      }
+     ],
+     "package": "RFQ-480V-01",
+     "recommendation": {
+      "reasons": [
+       "lowest normalised price 1,028,000 (bid 880,000 + 148,000 for excluded scope)",
+       "margin to next bid 5.7%",
+       "down payment 50% exceeds 30% guideline",
+       "bid valid only 14 days",
+       "scope not addressed: S9"
+      ],
+      "vendor_id": "V-003"
+     }
+    }
+   },
+   "step": "fan"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "plan_patched",
+  "data": {
+   "added": [
+    "compliance_V-003",
+    "compliance_V-001",
+    "compliance_V-002",
+    "window"
+   ],
+   "parent": "fan"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "plan.bid_fanout",
+   "confidence": 0.95,
+   "sources": [
+    "rfq:RFQ-480V-01"
+   ],
+   "step": "fan"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "spec.compliance",
+   "inputs": {
+    "spec_id": "26_13_00",
+    "vendor_id": "V-003"
+   },
+   "step": "compliance_V-003"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "spec.compliance",
+   "confidence": 0.9,
+   "sources": [
+    "spec:26_13_00",
+    "datasheet:V-003"
+   ],
+   "step": "compliance_V-003"
+  }
+ },
+ {
+  "seq": 11,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "spec.compliance",
+   "inputs": {
+    "spec_id": "26_13_00",
+    "vendor_id": "V-001"
+   },
+   "step": "compliance_V-001"
+  }
+ },
+ {
+  "seq": 12,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "spec.compliance",
+   "confidence": 0.9,
+   "sources": [
+    "spec:26_13_00",
+    "datasheet:V-001"
+   ],
+   "step": "compliance_V-001"
+  }
+ },
+ {
+  "seq": 13,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "spec.compliance",
+   "inputs": {
+    "spec_id": "26_13_00",
+    "vendor_id": "V-002"
+   },
+   "step": "compliance_V-002"
+  }
+ },
+ {
+  "seq": 14,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "spec.compliance",
+   "confidence": 0.9,
+   "sources": [
+    "spec:26_13_00",
+    "datasheet:V-002"
+   ],
+   "step": "compliance_V-002"
+  }
+ },
+ {
+  "seq": 15,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "risk.assess",
+   "inputs": {
+    "activity": "A-150",
+    "candidates": [
+     {
+      "extra_days": 0,
+      "lead_weeks": 38,
+      "vendor_id": "V-003"
+     },
+     {
+      "extra_days": 14,
+      "lead_weeks": 34,
+      "vendor_id": "V-001"
+     },
+     {
+      "extra_days": 14,
+      "lead_weeks": 30,
+      "vendor_id": "V-002"
+     }
+    ],
+    "category": "switchgear",
+    "mode": "award_window"
+   },
+   "step": "window"
+  }
+ },
+ {
+  "seq": 16,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "risk.assess",
+   "confidence": 0.8,
+   "sources": [
+    "bid:V-001",
+    "bid:V-002",
+    "bid:V-003",
+    "history:switchgear",
+    "schedule:A-150"
+   ],
+   "step": "window"
+  }
+ },
+ {
+  "seq": 17,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "conductor.decide",
+   "inputs": {
+    "activity": "A-150",
+    "budget": 1150000.0,
+    "leveled": {
+     "assumptions": [
+      "Adders for excluded scope are planning allowances (scope_adders.json), not quotes."
+     ],
+     "bids": [
+      {
+       "adders": {
+        "S5": 18000,
+        "S6": 35000,
+        "S7": 22000,
+        "S8": 45000,
+        "S9": 28000
+       },
+       "adjusted_price": 1028000,
+       "bid_price": 880000,
+       "evidence": [
+        {
+         "scope": "S5",
+         "source": "bid:V-003#exclusions[0]",
+         "text": "Factory witness test excluded."
+        },
+        {
+         "scope": "S6",
+         "source": "bid:V-003#exclusions[3]",
+         "text": "Seismic certification excluded."
+        },
+        {
+         "scope": "S7",
+         "source": "bid:V-003#exclusions[1]",
+         "text": "FOB factory; freight and offloading excluded."
+        },
+        {
+         "scope": "S8",
+         "source": "bid:V-003#exclusions[2]",
+         "text": "Commissioning by others."
+        }
+       ],
+       "excluded": [
+        "S5",
+        "S6",
+        "S7",
+        "S8"
+       ],
+       "extra_days": 0,
+       "flags": [
+        "down payment 50% exceeds 30% guideline",
+        "bid valid only 14 days",
+        "scope not addressed: S9"
+       ],
+       "lead_weeks": 38,
+       "rank": 1,
+       "scope": [
+        {
+         "id": "S1",
+         "name": "4000 A main-tie-main lineup",
+         "status": "included"
+        },
+        {
+         "id": "S2",
+         "name": "24 feeder breakers",
+         "status": "included"
+        },
+        {
+         "id": "S3",
+         "name": "Metering and power monitoring",
+         "status": "included"
+        },
+        {
+         "id": "S4",
+         "name": "Arc-flash mitigation (maintenance mode)",
+         "status": "included"
+        },
+        {
+         "id": "S5",
+         "name": "Factory witness test",
+         "status": "excluded"
+        },
+        {
+         "id": "S6",
+         "name": "Seismic certification (IBC 2021)",
+         "status": "excluded"
+        },
+        {
+         "id": "S7",
+         "name": "Freight and offloading to site",
+         "status": "excluded"
+        },
+        {
+         "id": "S8",
+         "name": "Onsite commissioning support",
+         "status": "excluded"
+        },
+        {
+         "id": "S9",
+         "name": "Two spare breakers",
+         "status": "unaddressed"
+        }
+       ],
+       "sources": [
+        "bid:V-003",
+        "rfq:RFQ-480V-01",
+        "scope_adders"
+       ],
+       "unaddressed": [
+        "S9"
+       ],
+       "unpriced_gaps": [],
+       "vendor_id": "V-003"
+      },
+      {
+       "adders": {
+        "S7": 22000,
+        "S8": 45000
+       },
+       "adjusted_price": 1087000,
+       "bid_price": 1020000,
+       "evidence": [
+        {
+         "scope": "S7",
+         "source": "bid:V-001#exclusions[0]",
+         "text": "Freight and offloading to site are excluded."
+        },
+        {
+         "scope": "S8",
+         "source": "bid:V-001#exclusions[1]",
+         "text": "Onsite commissioning support is by others."
+        }
+       ],
+       "excluded": [
+        "S7",
+        "S8"
+       ],
+       "extra_days": 14,
+       "flags": [
+        "lead time starts only after approved submittals (adds review cycle)"
+       ],
+       "lead_weeks": 34,
+       "rank": 2,
+       "scope": [
+        {
+         "id": "S1",
+         "name": "4000 A main-tie-main lineup",
+         "status": "included"
+        },
+        {
+         "id": "S2",
+         "name": "24 feeder breakers",
+         "status": "included"
+        },
+        {
+         "id": "S3",
+         "name": "Metering and power monitoring",
+         "status": "included"
+        },
+        {
+         "id": "S4",
+         "name": "Arc-flash mitigation (maintenance mode)",
+         "status": "included"
+        },
+        {
+         "id": "S5",
+         "name": "Factory witness test",
+         "status": "included"
+        },
+        {
+         "id": "S6",
+         "name": "Seismic certification (IBC 2021)",
+         "status": "included"
+        },
+        {
+         "id": "S7",
+         "name": "Freight and offloading to site",
+         "status": "excluded"
+        },
+        {
+         "id": "S8",
+         "name": "Onsite commissioning support",
+         "status": "excluded"
+        },
+        {
+         "id": "S9",
+         "name": "Two spare breakers",
+         "status": "included"
+        }
+       ],
+       "sources": [
+        "bid:V-001",
+        "rfq:RFQ-480V-01",
+        "scope_adders"
+       ],
+       "unaddressed": [],
+       "unpriced_gaps": [],
+       "vendor_id": "V-001"
+      },
+      {
+       "adders": {
+        "S6": 35000,
+        "S9": 28000
+       },
+       "adjusted_price": 1148000,
+       "bid_price": 1085000,
+       "evidence": [
+        {
+         "scope": "S6",
+         "source": "bid:V-002#exclusions[1]",
+         "text": "Seismic certification available at additional cost."
+        },
+        {
+         "scope": "S9",
+         "source": "bid:V-002#exclusions[0]",
+         "text": "Spare breakers are not included."
+        }
+       ],
+       "excluded": [
+        "S6",
+        "S9"
+       ],
+       "extra_days": 14,
+       "flags": [
+        "lead time starts only after approved submittals (adds review cycle)"
+       ],
+       "lead_weeks": 30,
+       "rank": 3,
+       "scope": [
+        {
+         "id": "S1",
+         "name": "4000 A main-tie-main lineup",
+         "status": "included"
+        },
+        {
+         "id": "S2",
+         "name": "24 feeder breakers",
+         "status": "included"
+        },
+        {
+         "id": "S3",
+         "name": "Metering and power monitoring",
+         "status": "included"
+        },
+        {
+         "id": "S4",
+         "name": "Arc-flash mitigation (maintenance mode)",
+         "status": "included"
+        },
+        {
+         "id": "S5",
+         "name": "Factory witness test",
+         "status": "included"
+        },
+        {
+         "id": "S6",
+         "name": "Seismic certification (IBC 2021)",
+         "status": "excluded"
+        },
+        {
+         "id": "S7",
+         "name": "Freight and offloading to site",
+         "status": "included"
+        },
+        {
+         "id": "S8",
+         "name": "Onsite commissioning support",
+         "status": "included"
+        },
+        {
+         "id": "S9",
+         "name": "Two spare breakers",
+         "status": "excluded"
+        }
+       ],
+       "sources": [
+        "bid:V-002",
+        "rfq:RFQ-480V-01",
+        "scope_adders"
+       ],
+       "unaddressed": [],
+       "unpriced_gaps": [],
+       "vendor_id": "V-002"
+      }
+     ],
+     "package": "RFQ-480V-01",
+     "recommendation": {
+      "reasons": [
+       "lowest normalised price 1,028,000 (bid 880,000 + 148,000 for excluded scope)",
+       "margin to next bid 5.7%",
+       "down payment 50% exceeds 30% guideline",
+       "bid valid only 14 days",
+       "scope not addressed: S9"
+      ],
+      "vendor_id": "V-003"
+     }
+    },
+    "order_by_iso": "2027-03-15"
+   },
+   "step": "decide"
+  }
+ },
+ {
+  "seq": 18,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "conductor.decide",
+   "confidence": 0.85,
+   "sources": [
+    "bid:V-001",
+    "bid:V-002",
+    "bid:V-003",
+    "history:switchgear",
+    "schedule:A-150",
+    "spec:26_13_00"
+   ],
+   "step": "decide"
+  }
+ },
+ {
+  "seq": 19,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 2,
+   "reason": "Place a purchase order with V-001 for 1,020,000 (480 V switchgear package). Why: Place the order with the selected, compliant vendor (needs sign-off). [Spend over $50k needs director sign-off; po.create]",
+   "role": "director",
+   "step": "po"
+  }
+ },
+ {
+  "seq": 20,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_rejected",
+  "data": {
+   "by": "delegate:director (simulated)",
+   "note": "director wants a re-bid (simulation)",
+   "step": "po"
+  }
+ },
+ {
+  "seq": 21,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_blocked",
+  "data": {
+   "reason": "a dependency was rejected",
+   "step": "po_text"
+  }
+ },
+ {
+  "seq": 22,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_blocked",
+  "data": {
+   "reason": "a dependency was rejected",
+   "step": "po_mail"
+  }
+ },
+ {
+  "seq": 23,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "report.compose",
+   "inputs": {
+    "title": "480 V switchgear package: award recommendation and order"
+   },
+   "step": "report"
+  }
+ },
+ {
+  "seq": 24,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "report.compose",
+   "confidence": null,
+   "sources": [
+    "bid:V-001",
+    "bid:V-002",
+    "bid:V-003",
+    "doc:26_13_00_switchgear.md#L1",
+    "doc:rfq_480v.md#L1",
+    "doc:rfq_480v.md#L3",
+    "doc:rfq_480v.md#L4",
+    "history:switchgear",
+    "rfq:RFQ-480V-01",
+    "schedule:A-150",
+    "scope_adders",
+    "spec:26_13_00"
+   ],
+   "step": "report"
+  }
+ }
+]

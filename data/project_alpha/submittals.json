@@ -1,0 +1,110 @@
+[
+  {
+    "id": "SUB-12",
+    "item": "2500 kVA padmount transformer",
+    "vendor_id": "V-007",
+    "due_day": -16,
+    "due_iso": "2026-11-16",
+    "status": "open",
+    "po": "PO-2003",
+    "activity": "A-140",
+    "category": "transformer",
+    "spec": null
+  },
+  {
+    "id": "SUB-14",
+    "item": "1 MW UPS system",
+    "vendor_id": "V-004",
+    "due_day": -12,
+    "due_iso": "2026-11-20",
+    "status": "open",
+    "po": "PO-2004",
+    "activity": "A-160",
+    "category": "ups",
+    "spec": null
+  },
+  {
+    "id": "SUB-15",
+    "item": "UPS battery cabinets",
+    "vendor_id": "V-004",
+    "due_day": -10,
+    "due_iso": "2026-11-22",
+    "status": "open",
+    "po": "PO-2004",
+    "activity": "A-160",
+    "category": "ups",
+    "spec": null
+  },
+  {
+    "id": "SUB-17",
+    "item": "Air-cooled chiller 1200 ton",
+    "vendor_id": "V-005",
+    "due_day": -8,
+    "due_iso": "2026-11-24",
+    "status": "open",
+    "po": "PO-2005",
+    "activity": "A-170",
+    "category": "chiller",
+    "spec": null
+  },
+  {
+    "id": "SUB-19",
+    "item": "480 V switchboards",
+    "vendor_id": "V-003",
+    "due_day": -9,
+    "due_iso": "2026-11-23",
+    "status": "open",
+    "po": "PO-2006",
+    "activity": "A-150",
+    "category": "switchboard",
+    "spec": null
+  },
+  {
+    "id": "SUB-21",
+    "item": "Fire alarm control panel",
+    "vendor_id": "V-006",
+    "due_day": -1,
+    "due_iso": "2026-12-01",
+    "status": "open",
+    "po": null,
+    "activity": null,
+    "category": "fire",
+    "spec": null
+  },
+  {
+    "id": "SUB-23",
+    "item": "Generator controls",
+    "vendor_id": "V-005",
+    "due_day": -22,
+    "due_iso": "2026-11-10",
+    "status": "approved",
+    "po": null,
+    "activity": null,
+    "category": "generator",
+    "spec": null
+  },
+  {
+    "id": "SUB-25",
+    "item": "Cable tray",
+    "vendor_id": "V-006",
+    "due_day": 18,
+    "due_iso": "2026-12-20",
+    "status": "open",
+    "po": null,
+    "activity": null,
+    "category": "cable",
+    "spec": null
+  },
+  {
+    "id": "SUB-27",
+    "item": "Transformer accessories",
+    "vendor_id": "V-007",
+    "due_day": -14,
+    "due_iso": "2026-11-18",
+    "status": "approved_as_noted",
+    "po": "PO-2003",
+    "activity": "A-140",
+    "category": "transformer",
+    "spec": null
+  }
+]

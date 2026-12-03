@@ -1,0 +1,161 @@
+{
+  "scenario": "s2_switchgear_package",
+  "title": "1.2 Conductor: 480 V switchgear package",
+  "goal": "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget $1,150,000.",
+  "planner": {
+    "source": "playbook",
+    "playbook": "conductor_package"
+  },
+  "run": {
+    "status": "done",
+    "day": 1.0,
+    "wall_s": 0.05,
+    "iterations": 6
+  },
+  "metrics": {
+    "emails_sent": 1,
+    "emails_per_vendor": {
+      "V-001": 1
+    },
+    "duplicate_sends": 0,
+    "approvals_requested": 2,
+    "approvals_granted": 2,
+    "escalations": 0,
+    "escalated_up_ladder": 0,
+    "dedup_hits": 0,
+    "effects_recovered_after_crash": 0,
+    "crashes_survived": 0,
+    "tool_retries": 0,
+    "injections_quarantined": 0,
+    "duplicate_events_ignored": 0,
+    "late_replies_recovered": 0,
+    "plan_patches": 1,
+    "ledger_entries": 34,
+    "ledger_intact": true,
+    "steps_blocked": 0,
+    "pos_created": 1
+  },
+  "checks": [
+    {
+      "check": "job_status",
+      "ok": true,
+      "detail": "done (want done)"
+    },
+    {
+      "check": "emails_sent",
+      "ok": true,
+      "detail": "1 (want 1)"
+    },
+    {
+      "check": "no_duplicate_sends",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "report_present",
+      "ok": true,
+      "detail": "report composed"
+    },
+    {
+      "check": "ledger_intact",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "po_count",
+      "ok": true,
+      "detail": "1 (want 1)"
+    },
+    {
+      "check": "escalations",
+      "ok": true,
+      "detail": "0 (want 0)"
+    },
+    {
+      "check": "award_vendor",
+      "ok": true,
+      "detail": "V-001"
+    },
+    {
+      "check": "conflicts_caught",
+      "ok": true,
+      "detail": 2
+    }
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "id": "ctx",
+      "capability": "doc.search",
+      "status": "done"
+    },
+    {
+      "id": "bids",
+      "capability": "bid.level",
+      "status": "done"
+    },
+    {
+      "id": "fan",
+      "capability": "plan.bid_fanout",
+      "status": "done"
+    },
+    {
+      "id": "compliance_V-001",
+      "capability": "spec.compliance",
+      "status": "done"
+    },
+    {
+      "id": "compliance_V-002",
+      "capability": "spec.compliance",
+      "status": "done"
+    },
+    {
+      "id": "compliance_V-003",
+      "capability": "spec.compliance",
+      "status": "done"
+    },
+    {
+      "id": "window",
+      "capability": "risk.assess",
+      "status": "done"
+    },
+    {
+      "id": "decide",
+      "capability": "conductor.decide",
+      "status": "done"
+    },
+    {
+      "id": "po",
+      "capability": "po.create",
+      "status": "done"
+    },
+    {
+      "id": "po_text",
+      "capability": "mail.compose_po",
+      "status": "done"
+    },
+    {
+      "id": "po_mail",
+      "capability": "mailbox.send",
+      "status": "done"
+    },
+    {
+      "id": "report",
+      "capability": "report.compose",
+      "status": "done"
+    }
+  ],
+  "report_markdown": "# 480 V switchgear package: award recommendation and order\n\n## Summary\n- Steps completed: 11 of 11 (this report excluded)\n- Emails sent: 1\n- Vendor replies received: 1; no reply yet or at deadline: 0\n\n## Emails and responses\n| Vendor | Subject | Outcome |\n|---|---|---|\n| V-001 | Purchase order PO-2007 for 480 V switchgear package | replied day 1.0: promised no date given |\n\n## Bid leveling\n| Vendor | Bid | Excluded scope | Adjusted | Flags |\n|---|---|---|---|---|\n| V-003 | 880,000 | S5, S6, S7, S8, S9 | 1,028,000 | down payment 50% exceeds 30% guideline; bid valid only 14 days; scope not addressed: S9 |\n| V-001 | 1,020,000 | S7, S8 | 1,087,000 | lead time starts only after approved submittals (adds review cycle) |\n| V-002 | 1,085,000 | S6, S9 | 1,148,000 | lead time starts only after approved submittals (adds review cycle) |\n\n## Decision and cross-checks\n- **V-003**: blocked - spec evidence incomplete for 26 13 00 \u00a72.5.C (Arc-flash mitigation): Cobalt CX-480 datasheet rev A (synthetic) (parameter not found)\n- **V-001**: eligible - complies with spec and fits budget\n- **V-002**: rejected - deviates from 26 13 00 \u00a72.2.A: requires >= 65 kA, provides 50 kA (Northgrid NG-480 datasheet rev B (synthetic) p.4)\n- **Award: V-001 (Voltrix Power Systems (synthetic))** bid 1,020,000, normalised 1,087,000, budget 1,150,000.\n  - Warning: Requested order-by date 2027-03-15 is later than the latest viable order date 2027-01-06 for V-001 (P50). Order now to hold A-150.\n  - Warning: Delivery risk high: P90 arrival 2027-10-12 vs need 2027-10-08.\n\n### Disagreements caught between specialists\n- bid_leveler ranked V-003 first on price, but it is blocked: spec evidence incomplete for 26 13 00 \u00a72.5.C (Arc-flash mitigation): Cobalt CX-480 datasheet rev A (synthetic) (parameter not found). Award moved to V-001.\n- Requested order-by date 2027-03-15 is later than the latest viable order date 2027-01-06 for V-001 (P50). Order now to hold A-150.\n\n## Order\n- PO-2007 placed with V-001 for 1,020,000 on 2026-12-02 (approved by a person).\n\n## Reference documents consulted\n- doc:rfq_480v.md#L1: # RFQ-480V-01 - 480 V switchgear package (synthetic)\n- doc:26_13_00_switchgear.md#L1: # Spec 26 13 00 - 480 V Switchgear (synthetic)\n- doc:rfq_480v.md#L3: Scope items S1-S9 must be priced. Bidders must state exclusions explicitly.\n- doc:rfq_480v.md#L4: Award recommendation must consider spec compliance (26 13 00), budget and delivery against activity A-150.\n\n## Needs your attention\n- nothing pending\n\n## Sources\nbid:V-001, bid:V-002, bid:V-003, doc:26_13_00_switchgear.md#L1, doc:rfq_480v.md#L1, doc:rfq_480v.md#L3, doc:rfq_480v.md#L4, history:switchgear, rfq:RFQ-480V-01, schedule:A-150, scope_adders, spec:26_13_00",
+  "llm": {
+    "mode": "off",
+    "models": [
+      "openrouter/free"
+    ],
+    "calls": 0,
+    "cached_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cost_usd": 0,
+    "avg_latency_s": 0.0
+  }
+}

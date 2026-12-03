@@ -1,0 +1,81 @@
+{
+  "id": "RFQ-480V-01",
+  "title": "480 V switchgear package",
+  "activity": "A-150",
+  "category": "switchgear",
+  "spec_id": "26_13_00",
+  "scope": [
+    {
+      "id": "S1",
+      "name": "4000 A main-tie-main lineup",
+      "keywords": [
+        "main-tie-main",
+        "lineup",
+        "4000a"
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "24 feeder breakers",
+      "keywords": [
+        "feeder breaker"
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "Metering and power monitoring",
+      "keywords": [
+        "metering",
+        "power monitoring"
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "Arc-flash mitigation (maintenance mode)",
+      "keywords": [
+        "arc-flash",
+        "arc flash"
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "Factory witness test",
+      "keywords": [
+        "factory witness",
+        "witness test",
+        "factory test"
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "Seismic certification (IBC 2021)",
+      "keywords": [
+        "seismic"
+      ]
+    },
+    {
+      "id": "S7",
+      "name": "Freight and offloading to site",
+      "keywords": [
+        "freight",
+        "offloading",
+        "fob"
+      ]
+    },
+    {
+      "id": "S8",
+      "name": "Onsite commissioning support",
+      "keywords": [
+        "commissioning"
+      ]
+    },
+    {
+      "id": "S9",
+      "name": "Two spare breakers",
+      "keywords": [
+        "spare breaker",
+        "spare"
+      ]
+    }
+  ]
+}

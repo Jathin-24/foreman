@@ -1,0 +1,372 @@
+[
+ {
+  "seq": 1,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "job_submitted",
+  "data": {
+   "goal": "Prepare a delivery-readiness report for the Level 3 plant room.",
+   "plan": [
+    {
+     "capability": "schedule.query",
+     "id": "sched",
+     "inputs": {},
+     "rationale": "Understand the critical path and float."
+    },
+    {
+     "capability": "po.list",
+     "id": "orders",
+     "inputs": {},
+     "rationale": "List open orders."
+    },
+    {
+     "capability": "submittal_log.late",
+     "id": "late",
+     "inputs": {
+      "min_days_late": 0
+     },
+     "rationale": "Find every overdue submittal."
+    },
+    {
+     "capability": "doc.search",
+     "id": "docs",
+     "inputs": {
+      "k": 4,
+      "query": "Prepare a delivery-readiness report for the Level 3 plant room."
+     },
+     "rationale": "Find project documents related to the request."
+    },
+    {
+     "capability": "risk.assess",
+     "depends_on": [
+      "sched",
+      "orders",
+      "late"
+     ],
+     "id": "risk",
+     "inputs": {
+      "late": "$late.output",
+      "mode": "orders",
+      "scope": "all_orders"
+     },
+     "rationale": "Rank open orders by threat to the schedule with P50/P90 ranges."
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "risk",
+      "docs"
+     ],
+     "id": "report",
+     "inputs": {
+      "title": "Report: Prepare a delivery-readiness report for the Level 3 plant room."
+     },
+     "rationale": "Summarise findings; any follow-up actions are proposed here for a person to approve, not taken.",
+     "run_when": "settled"
+    }
+   ],
+   "planner": {
+    "note": "Unrecognised job type: running read-only investigation; no irreversible actions.",
+    "playbook": "investigate_and_report",
+    "source": "playbook"
+   }
+  }
+ },
+ {
+  "seq": 2,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "schedule.query",
+   "inputs": {},
+   "step": "sched"
+  }
+ },
+ {
+  "seq": 3,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "schedule.query",
+   "confidence": 0.95,
+   "sources": [
+    "schedule:A-100",
+    "schedule:A-110",
+    "schedule:A-120",
+    "schedule:A-130",
+    "schedule:A-140",
+    "schedule:A-150",
+    "schedule:A-160",
+    "schedule:A-170",
+    "schedule:A-180",
+    "schedule:A-190",
+    "schedule:A-200"
+   ],
+   "step": "sched"
+  }
+ },
+ {
+  "seq": 4,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "po.list",
+   "inputs": {},
+   "step": "orders"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.list",
+   "confidence": 0.95,
+   "sources": [
+    "po:PO-2003",
+    "po:PO-2004",
+    "po:PO-2005",
+    "po:PO-2006"
+   ],
+   "step": "orders"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "submittal_log.late",
+   "inputs": {
+    "min_days_late": 0
+   },
+   "step": "late"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "submittal_log.late",
+   "confidence": 0.95,
+   "sources": [
+    "submittal_log:SUB-12",
+    "submittal_log:SUB-14",
+    "submittal_log:SUB-15",
+    "submittal_log:SUB-19",
+    "submittal_log:SUB-17",
+    "submittal_log:SUB-21"
+   ],
+   "step": "late"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "doc.search",
+   "inputs": {
+    "k": 4,
+    "query": "Prepare a delivery-readiness report for the Level 3 plant room."
+   },
+   "step": "docs"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "doc.search",
+   "confidence": 0.9,
+   "sources": [
+    "doc:project_notes.md#L3",
+    "doc:project_notes.md#L4",
+    "doc:project_notes.md#L5",
+    "doc:project_notes.md#L6"
+   ],
+   "step": "docs"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "risk.assess",
+   "inputs": {
+    "late": [
+     {
+      "activity": "A-140",
+      "category": "transformer",
+      "days_late": 16,
+      "due_day": -16,
+      "due_iso": "2026-11-16",
+      "id": "SUB-12",
+      "item": "2500 kVA padmount transformer",
+      "po": "PO-2003",
+      "spec": null,
+      "status": "open",
+      "vendor_id": "V-007"
+     },
+     {
+      "activity": "A-160",
+      "category": "ups",
+      "days_late": 12,
+      "due_day": -12,
+      "due_iso": "2026-11-20",
+      "id": "SUB-14",
+      "item": "1 MW UPS system",
+      "po": "PO-2004",
+      "spec": null,
+      "status": "open",
+      "vendor_id": "V-004"
+     },
+     {
+      "activity": "A-160",
+      "category": "ups",
+      "days_late": 10,
+      "due_day": -10,
+      "due_iso": "2026-11-22",
+      "id": "SUB-15",
+      "item": "UPS battery cabinets",
+      "po": "PO-2004",
+      "spec": null,
+      "status": "open",
+      "vendor_id": "V-004"
+     },
+     {
+      "activity": "A-150",
+      "category": "switchboard",
+      "days_late": 9,
+      "due_day": -9,
+      "due_iso": "2026-11-23",
+      "id": "SUB-19",
+      "item": "480 V switchboards",
+      "po": "PO-2006",
+      "spec": null,
+      "status": "open",
+      "vendor_id": "V-003"
+     },
+     {
+      "activity": "A-170",
+      "category": "chiller",
+      "days_late": 8,
+      "due_day": -8,
+      "due_iso": "2026-11-24",
+      "id": "SUB-17",
+      "item": "Air-cooled chiller 1200 ton",
+      "po": "PO-2005",
+      "spec": null,
+      "status": "open",
+      "vendor_id": "V-005"
+     },
+     {
+      "activity": null,
+      "category": "fire",
+      "days_late": 1,
+      "due_day": -1,
+      "due_iso": "2026-12-01",
+      "id": "SUB-21",
+      "item": "Fire alarm control panel",
+      "po": null,
+      "spec": null,
+      "status": "open",
+      "vendor_id": "V-006"
+     }
+    ],
+    "mode": "orders",
+    "scope": "all_orders"
+   },
+   "step": "risk"
+  }
+ },
+ {
+  "seq": 11,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "risk.assess",
+   "confidence": 0.75,
+   "sources": [
+    "history:chiller",
+    "history:switchboard",
+    "history:transformer",
+    "history:ups",
+    "po:PO-2003",
+    "po:PO-2004",
+    "po:PO-2005",
+    "po:PO-2006",
+    "schedule:A-140",
+    "schedule:A-150",
+    "schedule:A-160",
+    "schedule:A-170",
+    "submittal_log:SUB-12",
+    "submittal_log:SUB-14",
+    "submittal_log:SUB-17",
+    "submittal_log:SUB-19"
+   ],
+   "step": "risk"
+  }
+ },
+ {
+  "seq": 12,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "report.compose",
+   "inputs": {
+    "title": "Report: Prepare a delivery-readiness report for the Level 3 plant room."
+   },
+   "step": "report"
+  }
+ },
+ {
+  "seq": 13,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "report.compose",
+   "confidence": null,
+   "sources": [
+    "doc:project_notes.md#L3",
+    "doc:project_notes.md#L4",
+    "doc:project_notes.md#L5",
+    "doc:project_notes.md#L6",
+    "history:chiller",
+    "history:switchboard",
+    "history:transformer",
+    "history:ups",
+    "po:PO-2003",
+    "po:PO-2004",
+    "po:PO-2005",
+    "po:PO-2006",
+    "schedule:A-140",
+    "schedule:A-150",
+    "schedule:A-160",
+    "schedule:A-170",
+    "submittal_log:SUB-12",
+    "submittal_log:SUB-14",
+    "submittal_log:SUB-15",
+    "submittal_log:SUB-17",
+    "submittal_log:SUB-19",
+    "submittal_log:SUB-21"
+   ],
+   "step": "report"
+  }
+ }
+]

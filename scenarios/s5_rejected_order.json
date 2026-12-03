@@ -1,0 +1,7 @@
+{"id": "s5_rejected_order", "title": "Edge: the director rejects the purchase order", "track": "1.2",
+ "goal": "Get the 480 V switchgear package for Project Alpha ordered by 2027-03-15 within budget $1,150,000.",
+ "max_days": 6,
+ "delegate": [{"kind": "approval", "contains": "po.create", "action": "reject", "note": "director wants a re-bid (simulation)"},
+              {"kind": "approval", "action": "approve"}],
+ "events": [],
+ "expect": {"job_status": "halted", "po_count": 0, "emails_sent": 0, "report_present": true, "ledger_intact": true}}

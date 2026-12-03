@@ -1,0 +1,12 @@
+{
+  "note": "SYNTHETIC planning allowances used to normalise excluded scope. Replace with estimator data.",
+  "adders": {
+    "S5": 18000,
+    "S6": 35000,
+    "S7": 22000,
+    "S8": 45000,
+    "S9": 28000,
+    "S3": 15000,
+    "S4": 40000
+  }
+}

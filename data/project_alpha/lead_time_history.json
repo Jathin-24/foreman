@@ -1,0 +1,297 @@
+{
+  "note": "SYNTHETIC history (quoted vs actual weeks), shaped by public 2026 lead-time reports. See docs/DATA.md.",
+  "samples": {
+    "transformer": [
+      {
+        "quoted_weeks": 64,
+        "actual_weeks": 64.0
+      },
+      {
+        "quoted_weeks": 66,
+        "actual_weeks": 69.3
+      },
+      {
+        "quoted_weeks": 68,
+        "actual_weeks": 74.8
+      },
+      {
+        "quoted_weeks": 70,
+        "actual_weeks": 78.4
+      },
+      {
+        "quoted_weeks": 64,
+        "actual_weeks": 76.8
+      },
+      {
+        "quoted_weeks": 66,
+        "actual_weeks": 82.5
+      },
+      {
+        "quoted_weeks": 68,
+        "actual_weeks": 88.4
+      },
+      {
+        "quoted_weeks": 70,
+        "actual_weeks": 94.5
+      },
+      {
+        "quoted_weeks": 64,
+        "actual_weeks": 89.6
+      },
+      {
+        "quoted_weeks": 66,
+        "actual_weeks": 66.0
+      },
+      {
+        "quoted_weeks": 68,
+        "actual_weeks": 73.4
+      },
+      {
+        "quoted_weeks": 70,
+        "actual_weeks": 80.5
+      }
+    ],
+    "switchgear": [
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 39.2
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 42.0
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 44.9
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 48.3
+      },
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 44.0
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 46.2
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 50.6
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 55.2
+      },
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 50.0
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 54.6
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 44.0
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 49.7
+      }
+    ],
+    "switchboard": [
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 43.1
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 46.0
+      },
+      {
+        "quoted_weeks": 48,
+        "actual_weeks": 49.0
+      },
+      {
+        "quoted_weeks": 50,
+        "actual_weeks": 52.5
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 47.5
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 50.6
+      },
+      {
+        "quoted_weeks": 48,
+        "actual_weeks": 55.2
+      },
+      {
+        "quoted_weeks": 50,
+        "actual_weeks": 60.0
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 55.0
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 58.9
+      },
+      {
+        "quoted_weeks": 48,
+        "actual_weeks": 48.0
+      },
+      {
+        "quoted_weeks": 50,
+        "actual_weeks": 53.0
+      }
+    ],
+    "ups": [
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 38.8
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 42.0
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 44.0
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 47.4
+      },
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 42.0
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 44.5
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 47.5
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 50.6
+      },
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 44.8
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 48.3
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 52.8
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 46.0
+      }
+    ],
+    "chiller": [
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 42.7
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 46.0
+      },
+      {
+        "quoted_weeks": 48,
+        "actual_weeks": 48.0
+      },
+      {
+        "quoted_weeks": 50,
+        "actual_weeks": 51.5
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 46.2
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 49.2
+      },
+      {
+        "quoted_weeks": 48,
+        "actual_weeks": 51.8
+      },
+      {
+        "quoted_weeks": 50,
+        "actual_weeks": 55.0
+      },
+      {
+        "quoted_weeks": 44,
+        "actual_weeks": 49.3
+      },
+      {
+        "quoted_weeks": 46,
+        "actual_weeks": 54.3
+      },
+      {
+        "quoted_weeks": 48,
+        "actual_weeks": 58.6
+      },
+      {
+        "quoted_weeks": 50,
+        "actual_weeks": 50.0
+      }
+    ],
+    "generator": [
+      {
+        "quoted_weeks": 36,
+        "actual_weeks": 36.0
+      },
+      {
+        "quoted_weeks": 38,
+        "actual_weeks": 38.8
+      },
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 42.0
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 46.2
+      },
+      {
+        "quoted_weeks": 36,
+        "actual_weeks": 41.4
+      },
+      {
+        "quoted_weeks": 38,
+        "actual_weeks": 45.6
+      },
+      {
+        "quoted_weeks": 40,
+        "actual_weeks": 50.0
+      },
+      {
+        "quoted_weeks": 42,
+        "actual_weeks": 42.0
+      },
+      {
+        "quoted_weeks": 36,
+        "actual_weeks": 37.4
+      },
+      {
+        "quoted_weeks": 38,
+        "actual_weeks": 41.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "s4_unseen_job",
+ "title": "Unseen job: delivery-readiness report",
+ "track": "1.1",
+ "goal": "Prepare a delivery-readiness report for the Level 3 plant room.",
+ "max_days": 3,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "emails_sent": 0,
+  "po_count": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "escalations": 0
+ }
+}
