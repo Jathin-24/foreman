@@ -8,11 +8,13 @@ const THEME = {
             accent3: "15803D", accent4: "B91C1C", accent5: "1D4ED8", accent6: "475569", hlink: "1D4ED8", folHlink: "475569" },
 };
 const HEX = THEME.colors;
+// Edit TEAM before building: names and college shown on slide 1
+const TEAM = "Rambabu  |  KKR & KSR Institute of Technology and Sciences (KITS)";
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";            // 13.33 x 7.5
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "Foreman: Amber Computer for construction";
-pres.author = "Foreman team (Students division)";
+pres.author = "Rambabu (Students division)";
 const C = pres.SchemeColor;
 
 pres.defineSlideMaster({
@@ -47,6 +49,7 @@ const dot = (s, x, y, n, name) => {
   s.addText("Amber Computer for construction", { x: 0.8, y: 2.8, w: 8.6, h: 0.6, fontSize: 28, color: C.accent1, margin: 0 });
   s.addText("A digital project engineer that finishes the job, asks before anything can\u2019t be undone, and survives a restart.",
     { x: 0.8, y: 3.7, w: 8.4, h: 1.2, fontSize: 20, color: C.background2, margin: 0, valign: "top" });
+  s.addText(TEAM, { x: 0.8, y: 5.75, w: 11.5, h: 0.4, fontSize: 16, bold: true, color: C.background1, margin: 0 });
   s.addText("Kaya AI Grand Challenge  |  Track 1: Amber General Intelligence  |  Students division", { x: 0.8, y: 6.3, w: 11.5, h: 0.4, fontSize: 14, color: C.background2, margin: 0 });
   s.addNotes("Open with the one-line promise: it finishes the job, asks first, and survives a restart. Mention we built one system covering all three Track 1 challenges, and that all numbers in this deck come from synthetic data we built ourselves.");
 }
@@ -96,7 +99,7 @@ const dot = (s, x, y, n, name) => {
   title(s, "Most agents break on a job site in three ways");
   const cols = [
     ["They forget", "Jobs last weeks. A chat agent loses everything when the window closes.", "Foreman keeps every step, wait and promise on disk. Kill it any time and it resumes."],
-    ["They repeat", "A retry after a crash means a second email to the vendor, or a second purchase order.", "Write-ahead intents and idempotency keys. Zero duplicate sends across all six runs."],
+    ["They repeat", "A retry after a crash means a second email to the vendor, or a second purchase order.", "Write-ahead intents and idempotency keys. Zero duplicate sends across all eleven runs."],
     ["They overreach", "They act without sign-off and trust text inside vendor emails.", "Policy-gated approvals, an escalation ladder, and quarantine for suspicious messages."],
   ];
   cols.forEach((c, i) => {
@@ -147,7 +150,7 @@ const dot = (s, x, y, n, name) => {
   const cell = (t, o = {}) => ({ text: t, options: { fontSize: 14, color: C.text1, valign: "top", ...o } });
   s.addTable([
     [hdr("Challenge"), hdr("What Foreman does"), hdr("Proof")],
-    [cell("1.1 Amber Computer: any job, end to end", { bold: true }), cell("Plans from plain English, reads the log, schedule and orders, emails vendors (with approval), updates records, reports with sources. An unknown job type gets a safe read-only investigation."), cell("Chased 4 vendors for 5 late items, 0 duplicates; unseen job produced a report with 0 emails")],
+    [cell("1.1 Amber Computer: any job, end to end", { bold: true }), cell("Six built-in job types, plus any job an AI planner can build from the same tools. Emails go out only after approval; records update; the report cites sources. Anything it cannot do is stated, never faked."), cell("RFI to the architect: found in the directory, spec clause cited, sent after approval. \u201cReschedule and notify site\u201d: refused to notify about a change that never happened")],
     [cell("1.2 The conductor", { bold: true }), cell("Calls bid leveling, spec compliance and delay-risk specialists, cross-examines them, catches disagreements, then awards."), cell("Cheapest bid rejected for missing evidence; award moved; deadline warning raised")],
     [cell("1.3 Work that takes days", { bold: true }), cell("Deadlines, late replies, retries with backoff, crash recovery, idempotent actions, restart from disk."), cell("Survived a crash mid-send, 2 tool failures, a duplicate message and a late reply: 0 duplicate sends")],
   ], { x: 0.6, y: 1.55, w: 12.1, colW: [2.9, 5.6, 3.6], border: { type: "solid", color: "E2E8F0", pt: 1 }, fill: { color: C.background1 }, rowH: [0.5, 1.4, 1.2, 1.3], margin: [0.08, 0.12, 0.08, 0.12] });
@@ -158,21 +161,26 @@ const dot = (s, x, y, n, name) => {
 // ---------- 7. Results ----------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Measured results from six autonomous runs");
+  title(s, "Measured results from eleven autonomous runs");
   const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 14 } });
   const cell = (t, o = {}) => ({ text: t, options: { fontSize: 14, color: C.text1, valign: "middle", ...o } });
   const rows = [
-    ["Late submittals", "Done; 1 escalation (silent vendor)", "5 late items, 4 emails, 4 approvals asked, 0 duplicates"],
-    ["Switchgear package", "Done; PO placed with compliant vendor", "2 specialist disagreements caught, cheapest bid rejected"],
-    ["Chaos week (6 days)", "Done", "1 crash survived, 2 retries, 1 attack quarantined, 1 duplicate message ignored, 1 late reply recovered, 0 duplicate sends"],
+    ["Late submittals", "Done; 1 escalation", "5 late items, 4 emails, 4 approvals, 0 duplicates"],
+    ["Switchgear package", "Done; PO to compliant vendor", "Cheapest bid blocked (missing arc-flash evidence); 2 specialist conflicts caught"],
+    ["Chaos week (6 days)", "Done", "1 crash, 2 tool retries, 1 injection quarantined, 1 duplicate ignored, 0 duplicate sends"],
     ["Unseen job", "Done; read-only report", "0 emails, 0 orders"],
-    ["Director rejects the PO", "Halted safely", "2 dependent steps blocked, 0 orders"],
+    ["Director rejects the PO", "Halted safely", "Dependent steps blocked, 0 orders"],
     ["Budget too low", "Asked a person", "No compliant bid in budget: no award, no order"],
+    ["PO acknowledgements", "Done; 1 escalation", "2 emails, 1 PO recorded as acknowledged, silent vendor escalated"],
+    ["RFI to architect", "Done", "1 email after approval, reply recorded"],
+    ["Notice to site team", "Done", "1 email after approval"],
+    ["Delivery dates", "Done; 1 escalation", "4 emails, PO dates updated from replies"],
+    ["Part of request has no tool", "Scope note shown", "0 emails; nothing claimed that was not done"],
   ];
-  s.addTable([[hdr("Scenario"), hdr("Outcome"), hdr("Key numbers")]].concat(rows.map(r => [cell(r[0], { bold: true }), cell(r[1]), cell(r[2])])),
-    { x: 0.6, y: 1.5, w: 12.1, colW: [2.8, 3.3, 6.0], border: { type: "solid", color: "E2E8F0", pt: 1 }, fill: { color: C.background1 }, rowH: [0.45, 0.62, 0.62, 0.95, 0.5, 0.5, 0.62], margin: [0.06, 0.12, 0.06, 0.12] });
-  s.addText("Synthetic data (Project Alpha). 71 automated tests pass. Each run takes under 0.4 seconds excluding LLM calls. Audit log verified intact in every run.",
-    { x: 0.6, y: 6.15, w: 12.1, h: 0.6, fontSize: 14, color: C.accent6, margin: 0, valign: "top" });
+  s.addTable([[hdr("Scenario"), hdr("Outcome"), hdr("Key numbers")]].concat(rows.map(r => [cell(r[0], { bold: true, fontSize: 12 }), cell(r[1], { fontSize: 12 }), cell(r[2], { fontSize: 12 })])),
+    { x: 0.6, y: 1.4, w: 12.1, colW: [2.9, 2.9, 6.3], border: { type: "solid", color: "E2E8F0", pt: 1 }, fill: { color: C.background1 }, rowH: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4], margin: [0.03, 0.1, 0.03, 0.1] });
+  s.addText("Synthetic data (Project Alpha). 120 automated tests pass. Each run takes under 0.4 seconds excluding LLM calls. Audit log intact in every run.",
+    { x: 0.6, y: 6.35, w: 12.1, h: 0.5, fontSize: 13, color: C.accent6, margin: 0, valign: "top" });
   s.addNotes("All outcomes are machine-checked expectations in scenarios/*.json and tests/test_scenarios.py. Re-run with: python -m sim.runner all. Say clearly that data is synthetic.");
 }
 
@@ -206,20 +214,20 @@ const dot = (s, x, y, n, name) => {
     { text: "}" }],
     { x: 6.55, y: 2.2, w: 6.0, h: 3.0, fontSize: 14, fontFace: "Courier New", color: C.text1, margin: 0, valign: "top" });
   s.addText("Data is synthetic and documented in docs/DATA.md. Tests change the data and check the answers change.", { x: 6.55, y: 5.45, w: 6.0, h: 0.9, fontSize: 14, color: C.accent6, margin: 0, valign: "top" });
-  s.addNotes("47 edge cases are catalogued with the test that proves each one in docs/EDGE_CASES.md. The injection scanner is pattern based, so we treat it as defence in depth: quarantined text never reaches the planner or any tool.");
+  s.addNotes("60 edge cases are catalogued with the test that proves each one in docs/EDGE_CASES.md. The injection scanner is pattern based, so we treat it as defence in depth: quarantined text never reaches the planner or any tool.");
 }
 
 // ---------- 9. Product ----------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
   title(s, "Built for the project manager: simple, visible, in plain language");
-  card(s, 0.6, 1.55, 7.9, 4.75, "Screenshot frame");
-  s.addImage({ path: "ui_screenshot.png", x: 0.75, y: 1.7, w: 7.6, h: 4.23 * 1.0, objectName: "UI screenshot", altText: "Foreman interface with phase rail and approval cards" });
-  s.addText("Real screenshot: chaos-week job waiting for approvals", { x: 0.75, y: 5.95, w: 7.6, h: 0.3, fontSize: 11, color: C.accent6, margin: 0 });
-  const notes = [["Phase rail", "Understand, Plan, Approve, Act, Wait, Report: always visible."],
-                 ["Needs a person", "Plain-language approvals; full email text on demand."],
-                 ["Amber\u2019s notebook", "What vendors said and the follow-ups it set itself."],
-                 ["Time and restart", "Advance days, kill and restart the agent, replay the log."]];
+  card(s, 0.6, 1.55, 7.9, 5.2, "Screenshot frame");
+  s.addImage({ path: "ui_screenshot.png", x: 0.75, y: 1.65, w: 7.6, h: 4.75, objectName: "UI screenshot", altText: "Foreman interface: plan progress, activity and an editable email waiting for approval" });
+  s.addText("Real screenshot: an RFI to the architect waiting for approval, editable", { x: 0.75, y: 6.4, w: 7.6, h: 0.3, fontSize: 11, color: C.accent6, margin: 0 });
+  const notes = [["Plan preview", "See every step and who must approve it before anything runs."],
+                 ["Needs you", "Full email, editable; role-checked by the server."],
+                 ["Report that stays current", "Updates after replies and decisions, with sources."],
+                 ["Audit and safety", "Verify the tamper-evident log from the UI."]];
   notes.forEach((n, i) => {
     const y = 1.55 + i * 1.2;
     s.addText(n[0], { x: 8.9, y, w: 3.9, h: 0.4, fontSize: 17, bold: true, color: C.text2, fontFace: THEME.headFontFace, margin: 0 });
@@ -246,7 +254,7 @@ const dot = (s, x, y, n, name) => {
   s.addText([
     { text: "Gmail and Procore adapters behind the same interface", options: { bullet: true, breakLine: true } },
     { text: "Postgres and multiple workers for many jobs at once", options: { bullet: true, breakLine: true } },
-    { text: "Per-person sign-in and approval rights", options: { bullet: true, breakLine: true } },
+    { text: "SSO and key rotation", options: { bullet: true, breakLine: true } },
     { text: "Local open-weight models for private data center deployments", options: { bullet: true, breakLine: true } },
     { text: "More specialists: lead-time prediction, vendor pre-qualification", options: { bullet: true } }],
     { x: 7.1, y: 2.3, w: 5.4, h: 4.2, fontSize: 17, color: C.text1, margin: 0, valign: "top", paraSpaceAfter: 14 });

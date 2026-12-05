@@ -1,5 +1,7 @@
 # Submission checklist (deadline: Sunday, December 6, 2026)
 
+**Status as of Dec 5:** 120 tests, 11 scenarios and the 19-check browser test all pass; deck updated to the current build (`deck/Foreman_pitch_deck.pptx`/`.pdf`); demo script rewritten (`docs/DEMO_SCRIPT.md`). Still on you: push to GitHub, record the video, optionally run `python -m agent.smoke --run` with a key, add teammate names.
+
 ## Plan for the remaining days
 | When | Do |
 |---|---|
@@ -40,5 +42,5 @@
 ## Team (fill in)
 | Name | College | Role |
 |---|---|---|
-| | | |
-| | | |
+| Rambabu | KKR & KSR Institute of Technology and Sciences (KITS) | Lead, agent design and build |
+| (add teammate) | | |
