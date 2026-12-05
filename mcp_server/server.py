@@ -41,7 +41,7 @@ def build_server(session: Session) -> FastMCP:
         desc = f"{cap.description}. Inputs: {json.dumps(cap.inputs or {})}. Pass them as the 'inputs' object."
         mcp.tool(name=tool.__name__, description=desc)(tool)
 
-    skip = {"report.compose", "plan.chase_fanout", "plan.bid_fanout", "conductor.decide", "mail.compose_po"}  # job-internal macros
+    skip = {"report.compose", "plan.chase_fanout", "plan.bid_fanout", "plan.po_fanout", "conductor.decide", "mail.compose_po"}  # job-internal macros
     for cap in session.registry._caps.values():
         if cap.reversibility == "read_only" and cap.name not in skip:
             make(cap)

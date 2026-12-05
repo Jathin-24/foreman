@@ -39,6 +39,19 @@ class ProjectStore:
     def vendor(self, vid):
         return self.vendors().get(vid)
 
+    def contacts(self):
+        return {c["id"]: c for c in self.load("contacts.json", [])}
+
+    def contact(self, cid):
+        return self.contacts().get(cid)
+
+    def recipient(self, rid):
+        """The closed address book: vendors (V-xxx) and project team contacts (T-xxx). Nothing else can be written to."""
+        return self.vendor(rid) or self.contact(rid)
+
+    def directory_ids(self):
+        return set(self.vendors()) | set(self.contacts())
+
     def docs(self):
         d = os.path.join(self.dir, "docs")
         out = {}

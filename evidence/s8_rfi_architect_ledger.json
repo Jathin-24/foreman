@@ -1,0 +1,340 @@
+[
+ {
+  "seq": 1,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "job_submitted",
+  "data": {
+   "goal": "Draft an RFI to the architect about the short-circuit rating on the 480 V switchgear and send it.",
+   "plan": [
+    {
+     "capability": "doc.search",
+     "id": "ctx",
+     "inputs": {
+      "k": 4,
+      "query": "the short-circuit rating on the 480 V switchgear"
+     },
+     "rationale": "Find the passages in the project documents the RFI should cite (nothing is cited from memory)."
+    },
+    {
+     "capability": "directory.find",
+     "id": "who",
+     "inputs": {
+      "role": "architect"
+     },
+     "rationale": "Look up the architect in the project directory (the agent may only write to people listed there)."
+    },
+    {
+     "capability": "mail.compose",
+     "depends_on": [
+      "who",
+      "ctx"
+     ],
+     "id": "text",
+     "inputs": {
+      "kind": "rfi",
+      "points": "$ctx.output",
+      "to": "$who.output.0.id",
+      "topic": "the short-circuit rating on the 480 V switchgear"
+     },
+     "rationale": "Write the RFI in fixed wording using only the topic you gave and the cited passages."
+    },
+    {
+     "capability": "mailbox.send",
+     "depends_on": [
+      "text"
+     ],
+     "id": "send",
+     "idempotency_key": "rfi:architect:3a4b8081",
+     "inputs": "$text.output",
+     "rationale": "Send it after a person approves, then wait for the reply.",
+     "wait_for": {
+      "deadline_days": 5,
+      "event": "reply",
+      "match": {
+       "from": "$who.output.0.id"
+      }
+     }
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "send"
+     ],
+     "id": "report",
+     "inputs": {
+      "title": "RFI to architect"
+     },
+     "rationale": "Report what was sent and what came back.",
+     "run_when": "settled"
+    }
+   ],
+   "planner": {
+    "playbook": "rfi_to_contact",
+    "source": "playbook"
+   }
+  }
+ },
+ {
+  "seq": 2,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "doc.search",
+   "inputs": {
+    "k": 4,
+    "query": "the short-circuit rating on the 480 V switchgear"
+   },
+   "step": "ctx"
+  }
+ },
+ {
+  "seq": 3,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "doc.search",
+   "confidence": 0.9,
+   "sources": [
+    "doc:26_13_00_switchgear.md#L3",
+    "doc:26_13_00_switchgear.md#L1",
+    "doc:rfq_480v.md#L1",
+    "doc:26_13_00_switchgear.md#L4"
+   ],
+   "step": "ctx"
+  }
+ },
+ {
+  "seq": 4,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "directory.find",
+   "inputs": {
+    "role": "architect"
+   },
+   "step": "who"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "directory.find",
+   "confidence": 0.95,
+   "sources": [
+    "directory:T-001"
+   ],
+   "step": "who"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "kind": "rfi",
+    "points": [
+     {
+      "doc": "26_13_00_switchgear.md",
+      "line": 3,
+      "score": 2.749,
+      "source": "doc:26_13_00_switchgear.md#L3",
+      "text": "- **26 13 00 \u00a72.2.A** Short-circuit rating: >= 65 kA"
+     },
+     {
+      "doc": "26_13_00_switchgear.md",
+      "line": 1,
+      "score": 1.253,
+      "source": "doc:26_13_00_switchgear.md#L1",
+      "text": "# Spec 26 13 00 - 480 V Switchgear (synthetic)"
+     },
+     {
+      "doc": "rfq_480v.md",
+      "line": 1,
+      "score": 1.253,
+      "source": "doc:rfq_480v.md#L1",
+      "text": "# RFQ-480V-01 - 480 V switchgear package (synthetic)"
+     },
+     {
+      "doc": "26_13_00_switchgear.md",
+      "line": 4,
+      "score": 0.916,
+      "source": "doc:26_13_00_switchgear.md#L4",
+      "text": "- **26 13 00 \u00a72.3.B** Main bus rating: >= 4000 A"
+     }
+    ],
+    "to": "T-001",
+    "topic": "the short-circuit rating on the 480 V switchgear"
+   },
+   "step": "text"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.95,
+   "sources": [
+    "directory:T-001",
+    "doc:26_13_00_switchgear.md#L3"
+   ],
+   "step": "text"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to T-001: \u201cRFI: the short-circuit rating on the 480 V switchgear\u201d. Why: Send it after a person approves, then wait for the reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "send"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "send"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Harlow & Pike Architects,\n\nWe are raising a request for information on Project Alpha regarding: the short-circuit rating on the 480 V switchgear.\n\nRelevant references from our project documents:\n - 26 13 00 \u00a72.2.A Short-circuit rating: >= 65 kA (doc:26_13_00_switchgear.md#L3)\n\nPlease reply with your response or a firm date (YYYY-MM-DD) by which we can expect one.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "rfi",
+    "meta": {
+     "kind": "rfi"
+    },
+    "subject": "RFI: the short-circuit rating on the 480 V switchgear",
+    "to": "T-001"
+   },
+   "step": "send"
+  }
+ },
+ {
+  "seq": 11,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "T-001"
+   },
+   "step": "send"
+  }
+ },
+ {
+  "seq": 12,
+  "ts": 0.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 0.5
+  }
+ },
+ {
+  "seq": 13,
+  "ts": 1.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 1.0
+  }
+ },
+ {
+  "seq": 14,
+  "ts": 1.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 1.5
+  }
+ },
+ {
+  "seq": 15,
+  "ts": 2.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 2.0
+  }
+ },
+ {
+  "seq": 16,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_received",
+  "data": {
+   "flags": [],
+   "from": "T-001",
+   "kind": "reply",
+   "message_id": "in-0-T-001"
+  }
+ },
+ {
+  "seq": 17,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_matched",
+  "data": {
+   "event": 1,
+   "step": "send"
+  }
+ },
+ {
+  "seq": 18,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "report.compose",
+   "inputs": {
+    "title": "RFI to architect"
+   },
+   "step": "report"
+  }
+ },
+ {
+  "seq": 19,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "report.compose",
+   "confidence": null,
+   "sources": [
+    "doc:26_13_00_switchgear.md#L1",
+    "doc:26_13_00_switchgear.md#L3",
+    "doc:26_13_00_switchgear.md#L4",
+    "doc:rfq_480v.md#L1"
+   ],
+   "step": "report"
+  }
+ }
+]

@@ -18,6 +18,10 @@ SETTLED = ("done", "skipped", "escalated", "rejected", "blocked")
 OK_TERMINAL = ("done", "skipped")
 
 
+class PermissionDenied(Exception):
+    """The acting person's role is below what the policy requires for this item."""
+
+
 class SimulatedCrash(BaseException):
     """Raised by test hooks to emulate the process being killed mid-step."""
 
@@ -137,9 +141,11 @@ class Engine:
         return True
 
     # ---------- humans ----------
-    def _open_item(self, job_id, step_id, kind, level, reason, detail=None):
-        self.con.execute("INSERT INTO human_items(job_id,step_id,kind,level,reason,status,created_at,detail) "
-                         "VALUES (?,?,?,?,?,?,?,?)", (job_id, step_id, kind, level, reason, "pending", self.now(), detail))
+    def _open_item(self, job_id, step_id, kind, level, reason, detail=None, payload=None):
+        self.con.execute("INSERT INTO human_items(job_id,step_id,kind,level,reason,status,created_at,detail,payload) "
+                         "VALUES (?,?,?,?,?,?,?,?,?)",
+                         (job_id, step_id, kind, level, reason, "pending", self.now(), detail, json.dumps(payload) if payload else None))
+        self._mark_report_stale(job_id)     # a report written earlier must show the new "needs a person" item
         self.ledger.append(job_id, f"{kind}_requested",
                            {"step": step_id, "level": level, "role": self.policy["ladder"][level], "reason": reason})
 
@@ -149,7 +155,7 @@ class Engine:
 
     def inbox(self, role=None):
         rows = self.con.execute("SELECT * FROM human_items WHERE status='pending' ORDER BY id").fetchall()
-        out = [dict(r, role=self.policy["ladder"][r["level"]]) for r in rows]
+        out = [dict(r, role=self.policy["ladder"][r["level"]], payload=json.loads(r["payload"]) if r["payload"] else None) for r in rows]
         return [r for r in out if role in (None, r["role"])]
 
     def _item(self, item_id, kind):
@@ -158,28 +164,59 @@ class Engine:
             raise ValueError(f"item {item_id} is not a pending {kind}")
         return r
 
-    def approve(self, item_id, by, note=""):
+    def _check_role(self, item, role):
+        """role=None is the trusted internal path (tests, simulated delegate). Real callers always pass a role."""
+        if role is None:
+            return
+        ladder = self.policy["ladder"]
+        if role not in ladder:
+            raise PermissionDenied(f"unknown role '{role}'")
+        if ladder.index(role) < item["level"]:
+            raise PermissionDenied(f"this needs {ladder[item['level']].replace('_', ' ')} or above; you are acting as {role.replace('_', ' ')}")
+
+    def _mark_report_stale(self, job_id):
+        if self.con.execute("SELECT 1 FROM steps WHERE job_id=? AND capability='report.compose' AND status='done'", (job_id,)).fetchone():
+            self.con.execute("INSERT OR REPLACE INTO meta VALUES (?, '1')", (f"report_stale:{job_id}",))
+
+    def approve(self, item_id, by, note="", role=None, edits=None):
+        """Approve a pending approval. `edits` ({"subject":..., "body":...}) lets the approver fix an email before it goes out;
+        what was sent is what the approver saw, and both versions are in the audit log."""
         with tx(self.con):
             r = self._item(item_id, "approval")
+            self._check_role(r, role)
+            if edits:
+                st = self.con.execute("SELECT * FROM steps WHERE job_id=? AND id=?", (r["job_id"], r["step_id"])).fetchone()
+                if not st or st["capability"] != "mailbox.send":
+                    raise ValueError("only emails can be edited before approval")
+                before = self._resolve(r["job_id"], json.loads(st["inputs"]))
+                fields = {k: str(v).strip()[:5000] for k, v in edits.items() if k in ("subject", "body") and str(v).strip()}
+                if fields and any(before.get(k) != v for k, v in fields.items()):
+                    self.con.execute("UPDATE steps SET inputs=? WHERE job_id=? AND id=?", (json.dumps({**before, **fields}), r["job_id"], r["step_id"]))
+                    self.ledger.append(r["job_id"], "approval_edited", {"step": r["step_id"], "by": by, "fields": sorted(fields),
+                                                                         "before": {k: before.get(k) for k in fields}, "after": fields})
             self.con.execute("UPDATE human_items SET status='approved',decided_by=?,decided_at=?,note=? WHERE id=?",
                              (by, self.now(), note, item_id))
             self.con.execute("UPDATE steps SET approved=1,status='pending' WHERE job_id=? AND id=? AND status='awaiting_approval'",
                              (r["job_id"], r["step_id"]))
-            self.ledger.append(r["job_id"], "approval_granted", {"step": r["step_id"], "by": by, "note": note})
+            self.ledger.append(r["job_id"], "approval_granted", {"step": r["step_id"], "by": by, "role": role, "note": note})
+            self._mark_report_stale(r["job_id"])
 
-    def reject(self, item_id, by, note=""):
+    def reject(self, item_id, by, note="", role=None):
         with tx(self.con):
             r = self._item(item_id, "approval")
+            self._check_role(r, role)
             self.con.execute("UPDATE human_items SET status='rejected',decided_by=?,decided_at=?,note=? WHERE id=?",
                              (by, self.now(), note, item_id))
             self.con.execute("UPDATE steps SET status='rejected' WHERE job_id=? AND id=?", (r["job_id"], r["step_id"]))
-            self.ledger.append(r["job_id"], "approval_rejected", {"step": r["step_id"], "by": by, "note": note})
+            self.ledger.append(r["job_id"], "approval_rejected", {"step": r["step_id"], "by": by, "role": role, "note": note})
+            self._mark_report_stale(r["job_id"])
 
-    def resolve(self, item_id, by, action, note=""):
+    def resolve(self, item_id, by, action, note="", role=None):
         """Human answer to an escalation: retry | accept | skip | abort."""
         new = {"retry": "pending", "accept": "done", "skip": "skipped", "abort": "rejected"}[action]
         with tx(self.con):
             r = self._item(item_id, "escalation")
+            self._check_role(r, role)
             self.con.execute("UPDATE human_items SET status='resolved',decided_by=?,decided_at=?,note=? WHERE id=?",
                              (by, self.now(), f"{action}: {note}", item_id))
             if r["step_id"]:
@@ -188,7 +225,8 @@ class Engine:
                 if action == "retry":  # the human asserts the earlier attempt did not take effect
                     self.con.execute("UPDATE intents SET status='retryable' WHERE job_id=? AND step_id=? AND status='intended'",
                                      (r["job_id"], r["step_id"]))
-            self.ledger.append(r["job_id"], "escalation_resolved", {"step": r["step_id"], "by": by, "action": action})
+            self.ledger.append(r["job_id"], "escalation_resolved", {"step": r["step_id"], "by": by, "role": role, "action": action})
+            self._mark_report_stale(r["job_id"])
 
     # ---------- the loop ----------
     def tick(self) -> bool:
@@ -215,8 +253,31 @@ class Engine:
                     progressed |= self._advance(dict(st))
             if not progressed:
                 break
+        self._refresh_reports()
         self._update_jobs()
         return self.con.execute("SELECT COALESCE(MAX(seq),0) m FROM ledger").fetchone()["m"] != before
+
+    def _refresh_reports(self):
+        """A report is a snapshot. When something it describes changes afterwards (late reply, a person's decision),
+        rebuild it so nobody reads a stale picture. Earlier text is not lost: the ledger records every refresh."""
+        for m in self.con.execute("SELECT key FROM meta WHERE key LIKE 'report_stale:%'").fetchall():
+            job = m["key"].split(":", 1)[1]
+            st = self.con.execute("SELECT * FROM steps WHERE job_id=? AND capability='report.compose' AND status='done' "
+                                  "ORDER BY rowid DESC LIMIT 1", (job,)).fetchone()
+            self.con.execute("DELETE FROM meta WHERE key=?", (m["key"],))
+            if not st:
+                continue
+            try:
+                prev = json.loads(st["result"])
+                res = self.registry.get("report.compose").fn(self._resolve(job, json.loads(st["inputs"])),
+                                                              Ctx(f"refresh:{job}", self.now(), job, st["id"], self))
+            except Exception as e:  # a failed refresh must never hurt the job; the old report stays
+                self.ledger.append(job, "report_refresh_failed", {"step": st["id"], "error": f"{type(e).__name__}: {e}"})
+                continue
+            res["revision"], res["refreshed_day"] = prev.get("revision", 1) + 1, self.now()
+            with tx(self.con):
+                self.con.execute("UPDATE steps SET result=? WHERE job_id=? AND id=?", (json.dumps(res), job, st["id"]))
+                self.ledger.append(job, "report_refreshed", {"step": st["id"], "revision": res["revision"]})
 
     def _dep_dead(self, st):
         for d in json.loads(st["depends_on"]):
@@ -255,9 +316,15 @@ class Engine:
         return v
 
     def _cond_ok(self, job_id, cond):
-        """cond is a reference (truthy test) or {"not": reference}."""
-        if isinstance(cond, dict) and "not" in cond:
-            return not self._resolve(job_id, cond["not"], lenient=True)
+        """cond is a reference (truthy test), {"not": ref}, {"eq": [ref, value]} or {"in": [ref, [values]]}.
+        An unresolved reference is None, so eq/in against a real value are False (never 'accidentally true')."""
+        if isinstance(cond, dict):
+            if "not" in cond:
+                return not self._resolve(job_id, cond["not"], lenient=True)
+            if "eq" in cond:
+                return self._resolve(job_id, cond["eq"][0], lenient=True) == cond["eq"][1]
+            if "in" in cond:
+                return self._resolve(job_id, cond["in"][0], lenient=True) in cond["in"][1]
         return bool(self._resolve(job_id, cond, lenient=True))
 
     def _advance(self, st):
@@ -283,8 +350,11 @@ class Engine:
                     self.con.execute("UPDATE steps SET status='awaiting_approval' WHERE job_id=? AND id=?", (job, sid))
                     what = cap.describe(inputs) if cap.describe else f"Run {cap.name}"
                     detail = inputs.get("body") if isinstance(inputs, dict) and inputs.get("body") else json.dumps(inputs, indent=1)
+                    payload = {"capability": cap.name, "reversibility": cap.reversibility, "policy": d.reason}
+                    if cap.name == "mailbox.send" and isinstance(inputs, dict):
+                        payload.update(to=inputs.get("to"), editable={"subject": inputs.get("subject", ""), "body": inputs.get("body", "")})
                     self._open_item(job, sid, "approval", d.level,
-                                    f"{what}. Why: {st['rationale']} [{d.reason}; {cap.name}]", detail[:2500])
+                                    f"{what}. Why: {st['rationale']} [{d.reason}; {cap.name}]", detail[:2500], payload)
                 return True
         return self._execute(st, cap, inputs)
 
@@ -432,6 +502,7 @@ class Engine:
                 elif by["escalated"]:  # the vendor answered after we gave up waiting
                     st = by["escalated"][0]
                     self._finish_with_reply(st, ev, data, "late_reply_resolved_escalation")
+                    self._mark_report_stale(job)
                     self.con.execute("UPDATE human_items SET status='resolved',decided_by='agent',decided_at=?,"
                                      "note='resolved: reply arrived after deadline' WHERE job_id=? AND step_id=? AND status='pending'",
                                      (self.now(), job, st["id"]))
@@ -439,6 +510,7 @@ class Engine:
                     self.remember(job, f"{by['done'][0]['id']}.late_reply", data, f"event:{ev['id']}")
                     self.con.execute("UPDATE events SET consumed=1 WHERE id=?", (ev["id"],))
                     self.ledger.append(job, "late_reply_attached", {"step": by["done"][0]["id"], "event": ev["id"]})
+                    self._mark_report_stale(job)
                 elif by["pending"] or by["awaiting_approval"]:
                     continue  # the reply beat our own send being recorded; keep it for later
                 else:
@@ -483,7 +555,14 @@ class Engine:
 
     # ---------- read model for the UI / API ----------
     def jobs(self):
-        return [dict(r) for r in self.con.execute("SELECT id,goal,status,created_at FROM jobs ORDER BY rowid")]
+        out = []
+        for r in self.con.execute("SELECT id,goal,status,created_at FROM jobs ORDER BY rowid"):
+            d = dict(r)
+            c = self.con.execute("SELECT COUNT(*) n, SUM(status IN ('done','skipped')) done FROM steps WHERE job_id=?", (r["id"],)).fetchone()
+            d.update(steps_total=c["n"], steps_done=c["done"] or 0,
+                     waiting_on_you=self.con.execute("SELECT COUNT(*) n FROM human_items WHERE job_id=? AND status='pending'", (r["id"],)).fetchone()["n"])
+            out.append(d)
+        return out
 
     def final_report(self, job_id):
         for r in self.con.execute("SELECT result FROM steps WHERE job_id=? AND capability='report.compose' "

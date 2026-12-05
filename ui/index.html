@@ -3,333 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Foreman: Amber Computer for construction</title>
-<style>
-:root{
-  --bg:#F8FAFC; --surface:#FFFFFF; --line:#E2E8F0; --ink:#0F172A; --muted:#475569;
-  --navy:#0B2545; --amber:#F59E0B; --amber-soft:#FEF3C7; --ok:#15803D; --ok-soft:#DCFCE7;
-  --warn:#B45309; --warn-soft:#FEF3C7; --bad:#B91C1C; --bad-soft:#FEE2E2; --info:#1D4ED8; --info-soft:#DBEAFE;
-  --radius:10px;
-}
-@media (prefers-color-scheme: dark){
-  :root{--bg:#0B1220; --surface:#111B2E; --line:#22304A; --ink:#E6EDF7; --muted:#9FB0C8; --navy:#E6EDF7;
-        --amber-soft:#3A2A06; --ok-soft:#0F2E1A; --warn-soft:#3A2A06; --bad-soft:#3B1212; --info-soft:#12264D;}
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-button,select,textarea,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--navy);color:#fff}
-@media (prefers-color-scheme: dark){header{background:#0F1B33;color:#E6EDF7}}
-header h1{font-size:18px;margin:0;font-weight:700}
-header h1 span{font-weight:400;opacity:.8;margin-left:8px;font-size:14px}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.clock{background:rgba(255,255,255,.12);border-radius:8px;padding:4px 12px;font-variant-numeric:tabular-nums}
-.clock b{font-size:18px;color:var(--amber)}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:600}
-.btn:hover{border-color:var(--amber)}
-.btn.primary{background:var(--amber);border-color:var(--amber);color:#1b1200}
-.btn.danger{color:var(--bad)}
-.btn.small{padding:4px 10px;font-size:13px}
-header .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
-header .btn.primary{background:var(--amber);color:#1b1200;border-color:var(--amber)}
-header select{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 10px}
-header select option{color:#0F172A}
-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
-@media (max-width:980px){main{grid-template-columns:1fr}}
-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
-section>h2{margin:0 0 8px;font-size:16px}
-.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
-textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);resize:vertical}
-.hint{color:var(--muted);font-size:13px}
-.rail{display:flex;gap:0;margin:6px 0 2px;flex-wrap:wrap}
-.phase{flex:1 1 110px;min-width:110px;padding:8px 10px;border:1px solid var(--line);border-left-width:0;background:var(--bg);position:relative}
-.phase:first-child{border-left-width:1px;border-radius:8px 0 0 8px}
-.phase:last-child{border-radius:0 8px 8px 0}
-.phase b{display:block;font-size:13px}
-.phase small{color:var(--muted);font-size:12px}
-.phase.done{background:var(--ok-soft)}
-.phase.active{background:var(--amber-soft);border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
-.phase.idle{opacity:.7}
-.step{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px}
-.step header{all:unset}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-.cap{font-weight:600}
-.why{color:var(--muted);font-size:13.5px;margin:2px 0 4px}
-.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--info-soft);color:var(--info)}
-.chip.done{background:var(--ok-soft);color:var(--ok)}
-.chip.waiting_event,.chip.awaiting_approval,.chip.pending{background:var(--warn-soft);color:var(--warn)}
-.chip.escalated,.chip.rejected,.chip.blocked{background:var(--bad-soft);color:var(--bad)}
-.chip.skipped{background:var(--line);color:var(--muted)}
-.src{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:2px 4px 0 0;display:inline-block;color:var(--muted);cursor:default}
-details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;overflow:auto;font-size:12px;max-height:260px;margin:6px 0 0}
-.item{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;background:var(--bg)}
-.item.approval{border-color:var(--amber)}
-.item.escalation{border-color:var(--bad)}
-.item p{margin:2px 0 8px;font-size:14px;word-break:break-word}
-.item .who{font-size:12px;color:var(--muted)}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
-.empty{color:var(--muted);font-size:14px;padding:6px 0}
-table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0}
-th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
-th{background:var(--bg)}
-.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:var(--bg);border-radius:8px 8px 0 0;padding:6px 12px;font-weight:600}
-.tab[aria-selected=true]{background:var(--surface);border-bottom-color:var(--surface);color:var(--navy);box-shadow:inset 0 -3px 0 var(--amber)}
-.log{font-size:13px;max-height:320px;overflow:auto}
-.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
-.log .t{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.metric{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.metric b{font-size:20px;display:block;font-variant-numeric:tabular-nums}
-.metric span{color:var(--muted);font-size:12.5px}
-.report h1{font-size:19px}.report h2{font-size:16px;margin-top:16px}.report h3{font-size:14px}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.show{opacity:1}
-.sim{font-size:11px;background:var(--info-soft);color:var(--info);border-radius:4px;padding:0 5px;margin-left:4px}
-</style>
+<meta name="color-scheme" content="light dark">
+<title>Foreman · Amber Computer for construction</title>
+<link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<header>
-  <h1>Foreman<span>Amber Computer for construction</span></h1>
-  <div class="bar">
-    <label class="hint" style="color:#cbd5e1" for="scn">Example job</label>
-    <select id="scn" aria-label="Choose an example job"></select>
-    <button class="btn" id="btnReset">Load example</button>
-    <span class="clock" title="Simulation clock">Day <b id="day">0.0</b> <span id="date"></span></span>
-    <button class="btn" id="btnDay">Advance 1 day</button>
-    <button class="btn primary" id="btnAuto" title="A simulated supervisor approves and answers, so a whole job runs unattended">Run on autopilot</button>
-    <button class="btn" id="btnKill" title="Kill the agent process and rebuild it from disk">Kill and restart agent</button>
+<a class="skip" href="#main">Skip to the job</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div><strong>Foreman</strong><span class="sub">Amber Computer for construction</span></div>
   </div>
+  <div class="topbar-right" id="topbar-right"></div>
 </header>
 
-<main>
-  <div class="stack">
-    <section aria-labelledby="h-job">
-      <h2 id="h-job">1. Give Amber a job</h2>
-      <textarea id="goal" aria-label="Job in plain English" placeholder="Describe the job the way you would hand it to a colleague"></textarea>
-      <div class="row" style="margin-top:8px">
-        <span class="hint" id="planner">Nothing started yet.</span>
-        <button class="btn primary" id="btnStart">Start job</button>
-      </div>
-    </section>
+<div class="shell">
+  <aside class="rail-left" aria-label="Jobs">
+    <div class="rail-head">
+      <h2>Jobs</h2>
+      <button class="btn btn-primary btn-sm" data-act="new-job" type="button">New job</button>
+    </div>
+    <nav id="jobs" class="jobs"></nav>
+    <details class="sim" id="sim-wrap" hidden>
+      <summary>Simulation <span class="tag">demo only</span></summary>
+      <div id="sim"></div>
+    </details>
+  </aside>
 
-    <section aria-labelledby="h-phase">
-      <h2 id="h-phase">2. Where the job is</h2>
-      <div class="rail" id="rail" role="list"></div>
-      <div id="steps"></div>
-    </section>
+  <main id="main" class="main" tabindex="-1"></main>
 
-    <section aria-labelledby="h-out">
-      <h2 id="h-out">3. Results and audit trail</h2>
-      <div class="tabs" role="tablist" id="tabs">
-        <button class="tab" role="tab" data-t="report" aria-selected="true">Report</button>
-        <button class="tab" role="tab" data-t="log" aria-selected="false">Activity log</button>
-        <button class="tab" role="tab" data-t="emails" aria-selected="false">Emails sent</button>
-        <button class="tab" role="tab" data-t="metrics" aria-selected="false">Proof it is safe</button>
-        <button class="tab" role="tab" data-t="tools" aria-selected="false">Specialists and tools</button>
-      </div>
-      <div id="pane"></div>
-    </section>
-  </div>
+  <aside class="rail-right" aria-label="Needs you">
+    <div class="rail-head"><h2>Needs you</h2><span id="needs-count" class="count" hidden></span></div>
+    <div id="needs"></div>
+  </aside>
+</div>
 
-  <div class="stack">
-    <section aria-labelledby="h-need">
-      <h2 id="h-need">Needs a person</h2>
-      <div id="inbox"></div>
-    </section>
-    <section aria-labelledby="h-mem">
-      <h2 id="h-mem">Amber's notebook</h2>
-      <div id="notebook"></div>
-    </section>
-    <section aria-labelledby="h-inject">
-      <h2 id="h-inject">Try an incoming email</h2>
-      <p class="hint">Paste a message as if a vendor sent it, to see how Amber reacts.</p>
-      <input id="mfrom" aria-label="Sender id" placeholder="Sender, e.g. V-003" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)">
-      <textarea id="mtext" aria-label="Email text" placeholder="We will resubmit by 2026-12-12."></textarea>
-      <button class="btn small" id="btnMail" style="margin-top:6px">Deliver email</button>
-    </section>
-  </div>
-</main>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script>
-const $ = s => document.querySelector(s);
-let ST = null, TAB = "report", SCRUB = null;
-const BASE = new Date(Date.UTC(2026, 11, 2));
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const iso = d => new Date(BASE.getTime() + Math.round(d) * 86400000).toISOString().slice(0, 10);
-const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); };
+<dialog id="signin">
+  <form method="dialog" id="signin-form">
+    <h2>Sign in</h2>
+    <p class="muted">This server uses personal access keys. Your key decides your name and what you may approve.</p>
+    <label for="signin-key">Access key</label>
+    <input id="signin-key" type="password" autocomplete="off" required>
+    <p class="err" id="signin-err" hidden></p>
+    <div class="row end"><button class="btn btn-primary" type="submit">Continue</button></div>
+  </form>
+</dialog>
 
-async function api(path, body, method) {
-  const opt = {method: method || (body !== undefined ? "POST" : "GET"), headers: {"Content-Type": "application/json"}};
-  const key = sessionStorage.getItem("fkey"); if (key) opt.headers["X-API-Key"] = key;
-  if (body !== undefined) opt.body = JSON.stringify(body);
-  const r = await fetch("/api" + path, opt);
-  if (r.status === 401) { const k = prompt("This server needs an API key"); if (k) { sessionStorage.setItem("fkey", k); return api(path, body, method); } }
-  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch (e) {} toast("Could not do that: " + m); throw new Error(m); }
-  const ct = r.headers.get("content-type") || "";
-  return ct.includes("json") ? r.json() : r.text();
-}
-const act = async (path, body) => { try { ST = await api(path, body); if (ST.state) ST = ST.state; render(); } catch (e) {} };
-
-function chip(s) { return `<span class="chip ${esc(s)}">${esc(s.replace("_", " "))}</span>`; }
-
-function phases(snap) {
-  const steps = snap?.steps || [], has = !!snap;
-  const awaiting = steps.some(s => s.status === "awaiting_approval");
-  const waiting = steps.some(s => s.status === "waiting_event");
-  const stuck = steps.some(s => s.status === "escalated");
-  const done = steps.filter(s => ["done", "skipped"].includes(s.status)).length;
-  const reported = !!snap?.report;
-  const finished = snap?.job.status === "done";
-  const st = (c, a) => c ? "done" : a ? "active" : "idle";
-  return [
-    ["Understand", has ? "Goal read" : "Waiting for a job", st(has, !has)],
-    ["Plan", has ? `${steps.length} steps planned` : "-", st(has && !awaiting, false)],
-    ["Approve", awaiting ? "A person must sign off" : has ? "No sign-off pending" : "-", awaiting ? "active" : has ? "done" : "idle"],
-    ["Act", has ? `${done} of ${steps.length} steps done` : "-", has && !finished && !awaiting && !waiting && !stuck ? "active" : finished ? "done" : "idle"],
-    ["Wait", stuck ? "Needs a person to unblock" : waiting ? "Waiting for replies" : "-", stuck || waiting ? "active" : "idle"],
-    ["Report", reported ? "Report ready" : "Not yet", reported ? "done" : "idle"]];
-}
-
-function renderRail() {
-  $("#rail").innerHTML = phases(ST?.snapshot).map(([n, d, s]) =>
-    `<div class="phase ${s}" role="listitem"><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join("");
-}
-
-function renderSteps() {
-  const snap = ST?.snapshot;
-  if (!snap) { $("#steps").innerHTML = `<p class="empty">Pick an example job above and press Start job, or type your own.</p>`; return; }
-  $("#planner").textContent = `Planned by ${snap.job.meta.source === "llm" ? "an LLM (" + snap.job.meta.model + ")" : "the offline playbook planner"}.` +
-    (snap.job.meta.note ? " " + snap.job.meta.note : "") + ` Job status: ${snap.job.status.replace("_", " ")}.`;
-  $("#steps").innerHTML = snap.steps.map(s => `
-    <div class="step">
-      <div class="row"><span class="cap">${esc(s.id)} <span class="hint">${esc(s.capability)}</span></span>
-        <span>${s.confidence != null ? `<span class="hint">confidence ${s.confidence}</span> ` : ""}${chip(s.status)}</span></div>
-      <div class="why">${esc(s.rationale)}</div>
-      <div>${(s.sources || []).map(x => `<span class="src" title="Where this came from">${esc(x)}</span>`).join("")}</div>
-      ${s.wait_for ? `<div class="hint">Waiting for a ${esc(s.wait_for.event)}; gives up after ${s.wait_for.deadline_days} days.</div>` : ""}
-      ${s.attempts ? `<div class="hint">Tried ${s.attempts} time(s) so far.</div>` : ""}
-    </div>`).join("");
-}
-
-function renderInbox() {
-  const items = ST?.snapshot?.inbox || [];
-  if (!items.length) { $("#inbox").innerHTML = `<p class="empty">Nothing needs you right now.</p>`; return; }
-  $("#inbox").innerHTML = items.map(i => `
-    <div class="item ${i.kind}">
-      <div class="who">${i.kind === "approval" ? "Approval needed from" : "Amber is stuck and asks"} <b>${esc(i.role.replace("_", " "))}</b></div>
-      <p>${esc(i.reason)}</p>
-      ${i.detail ? `<details><summary>Show the full text</summary><pre>${esc(i.detail)}</pre></details>` : ""}
-      <div class="acts">${i.kind === "approval"
-        ? `<button class="btn small primary" data-a="approve" data-id="${i.id}">Approve</button><button class="btn small danger" data-a="reject" data-id="${i.id}">Reject</button>`
-        : `<button class="btn small" data-a="retry" data-id="${i.id}">Try again</button><button class="btn small" data-a="skip" data-id="${i.id}">Skip it</button>
-           <button class="btn small" data-a="accept" data-id="${i.id}">Accept as is</button><button class="btn small danger" data-a="abort" data-id="${i.id}">Stop job</button>`}</div>
-    </div>`).join("");
-}
-
-function renderNotebook() {
-  const snap = ST?.snapshot;
-  if (!snap) { $("#notebook").innerHTML = `<p class="empty">Amber writes down what vendors say and what it promised itself to follow up on.</p>`; return; }
-  const mem = Object.entries(snap.memory || {});
-  const rem = snap.reminders || [];
-  $("#notebook").innerHTML = `
-    <div class="hint">Follow-ups I set for myself</div>
-    ${rem.length ? rem.map(r => `<div>Day ${r.due_at.toFixed(1)} (${iso(r.due_at)}): ${r.kind === "deadline" ? `check for a ${esc(r.note)} from step ${esc(r.step_id)}` : esc(r.note)}</div>`).join("") : `<div class="empty">None pending.</div>`}
-    <div class="hint" style="margin-top:8px">What I have learned</div>
-    ${mem.length ? mem.map(([k, v]) => `<div><b>${esc(k)}</b>: ${esc(typeof v === "object" ? (v.text || JSON.stringify(v)) : v).slice(0, 160)}</div>`).join("") : `<div class="empty">Nothing yet.</div>`}`;
-}
-
-function md(text) {
-  const lines = text.split("\n"); let out = "", i = 0;
-  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  while (i < lines.length) {
-    const l = lines[i];
-    if (l.startsWith("|")) {
-      const rows = []; while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
-      const cells = r => r.split("|").slice(1, -1).map(c => c.trim());
-      const head = cells(rows[0]), body = rows.slice(2).map(cells);
-      out += `<div style="overflow:auto"><table><tr>${head.map(h => `<th>${inline(h)}</th>`).join("")}</tr>${body.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
-      continue;
-    }
-    if (l.startsWith("### ")) out += `<h3>${inline(l.slice(4))}</h3>`;
-    else if (l.startsWith("## ")) out += `<h2>${inline(l.slice(3))}</h2>`;
-    else if (l.startsWith("# ")) out += `<h1>${inline(l.slice(2))}</h1>`;
-    else if (/^\s*- /.test(l)) out += `<div style="margin-left:${l.startsWith("  ") ? 28 : 12}px">- ${inline(l.replace(/^\s*- /, ""))}</div>`;
-    else if (l.trim()) out += `<div>${inline(l)}</div>`;
-    i++;
-  }
-  return out;
-}
-
-function renderPane() {
-  const p = $("#pane"), snap = ST?.snapshot;
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.t === TAB));
-  if (TAB === "report") {
-    const r = snap?.report?.output?.markdown;
-    p.innerHTML = r ? `<div class="report">${md(r)}</div>` : `<p class="empty">The report appears when the job settles. If Amber is waiting on a person, it is listed under "Needs a person".</p>`;
-  } else if (TAB === "log") {
-    const led = (ST?.ledger || []);
-    const max = led.length ? led[led.length - 1].seq : 0;
-    const upto = SCRUB ?? max;
-    p.innerHTML = `<div class="row"><label class="hint" for="scrub">Time travel: drag to replay the log</label><span class="hint">entry ${upto} of ${max}</span></div>
-      <input id="scrub" type="range" min="0" max="${max}" value="${upto}" style="width:100%">
-      <div class="log">${led.filter(e => e.seq <= upto).reverse().map(e => `<div><span class="t">day ${e.ts.toFixed(1)}</span><b>${esc(e.kind.replace(/_/g, " "))}</b> <span class="hint">${esc(e.job_id)}</span> ${esc(JSON.stringify(e.data)).slice(0, 190)}</div>`).join("")}</div>`;
-    $("#scrub").oninput = ev => { SCRUB = +ev.target.value; renderPane(); };
-  } else if (TAB === "emails") {
-    const em = ST?.emails || [];
-    p.innerHTML = em.length ? em.map(m => `<div class="item"><div class="who">Day ${m.day.toFixed(1)} to ${esc(m.to)} (${esc(m.email)})</div><b>${esc(m.subject)}</b><pre>${esc(m.body)}</pre></div>`).join("") : `<p class="empty">No emails have been sent. Amber sends nothing until a person approves.</p>`;
-  } else if (TAB === "metrics") {
-    const m = ST?.metrics || {};
-    const cell = (v, l) => `<div class="metric"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
-    p.innerHTML = `<div class="grid">${cell(m.emails_sent ?? 0, "emails sent")}${cell(m.duplicate_sends ?? 0, "duplicate sends")}${cell(m.approvals_requested ?? 0, "approvals asked")}
-      ${cell(m.escalations ?? 0, "times it asked for help")}${cell(m.crashes_survived ?? 0, "crashes survived")}${cell(m.effects_recovered_after_crash ?? 0, "sends recovered after a crash")}
-      ${cell(m.dedup_hits ?? 0, "repeat actions prevented")}${cell(m.injections_quarantined ?? 0, "suspicious emails quarantined")}${cell(m.duplicate_events_ignored ?? 0, "duplicate messages ignored")}
-      ${cell(m.late_replies_recovered ?? 0, "late replies recovered")}${cell(m.tool_retries ?? 0, "tool retries")}${cell(m.plan_patches ?? 0, "plan changes made on the fly")}
-      ${cell(m.ledger_entries ?? 0, "log entries")}${cell(m.ledger_intact ? "intact" : "BROKEN", "audit log check")}</div>
-      <p class="hint">Model use: ${esc(JSON.stringify(ST?.llm || {}))}</p>`;
-  } else {
-    const caps = ST?.capabilities || [];
-    p.innerHTML = `<table><tr><th>Name</th><th>Can it act?</th><th>What it does</th></tr>${caps.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.reversibility.replace("_", " "))}</td><td>${esc(c.description)}</td></tr>`).join("")}</table>`;
-  }
-}
-
-function render() {
-  if (!ST) return;
-  $("#day").textContent = ST.day.toFixed(1); $("#date").textContent = iso(ST.day);
-  if (ST.scenario?.goal && !$("#goal").value) $("#goal").value = ST.scenario.goal;
-  renderRail(); renderSteps(); renderInbox(); renderNotebook(); renderPane();
-}
-
-document.addEventListener("click", async e => {
-  const b = e.target.closest("button[data-a]"); if (!b) return;
-  const id = b.dataset.id, a = b.dataset.a, by = "project_manager";
-  if (a === "approve" || a === "reject") await act(`/approvals/${id}/${a}`, {by, note: ""});
-  else await act(`/escalations/${id}/resolve`, {by, action: a, note: ""});
-  toast("Recorded in the audit log");
-});
-$("#tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) { TAB = t.dataset.t; SCRUB = null; renderPane(); } });
-$("#btnReset").onclick = async () => { $("#goal").value = ""; SCRUB = null; await act("/session/reset", {scenario: $("#scn").value || null}); };
-$("#btnStart").onclick = async () => {
-  const g = $("#goal").value.trim();
-  const sc = ST?.scenario;
-  if (sc?.goal && g === sc.goal) await act("/jobs/start-scenario", {});
-  else await act("/jobs", {goal: g});
-};
-$("#btnDay").onclick = () => act("/step", {days: 1, delegate: false});
-$("#btnAuto").onclick = async () => { toast("Running on autopilot (simulated supervisor)..."); await act("/autopilot", {max_days: 14, delegate: true}); toast("Autopilot finished"); };
-$("#btnKill").onclick = async () => { await act("/restart", {}); toast("Agent killed and rebuilt from disk. Nothing was lost."); };
-$("#btnMail").onclick = () => { const f = $("#mfrom").value.trim(), t = $("#mtext").value.trim(); if (f && t) act("/events/email", {from: f, text: t}); };
-
-(async function init() {
-  const list = await api("/scenarios");
-  $("#scn").innerHTML = `<option value="">Blank (write my own job)</option>` + list.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("");
-  ST = await api("/state"); render();
-  setInterval(async () => { if (document.hidden) return; try { const s = await api("/state"); if (JSON.stringify(s.snapshot?.job) !== JSON.stringify(ST.snapshot?.job) || s.day !== ST.day) { ST = s; render(); } } catch (e) {} }, 5000);
-})();
-</script>
+<script src="/static/app.js"></script>
 </body>
 </html>

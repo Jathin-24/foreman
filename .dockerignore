@@ -1,0 +1,11 @@
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+runtime
+runtime_mcp
+*.db
+.env
+cassettes/*.json
+tests

@@ -268,6 +268,7 @@
   "data": {
    "by": "delegate:project_engineer (simulated)",
    "note": "within delegated authority (simulation)",
+   "role": null,
    "step": "chase_V-003"
   }
  },
@@ -279,6 +280,7 @@
   "data": {
    "by": "delegate:project_engineer (simulated)",
    "note": "within delegated authority (simulation)",
+   "role": null,
    "step": "chase_V-004"
   }
  },
@@ -290,6 +292,7 @@
   "data": {
    "by": "delegate:project_engineer (simulated)",
    "note": "within delegated authority (simulation)",
+   "role": null,
    "step": "chase_V-005"
   }
  },
@@ -301,6 +304,7 @@
   "data": {
    "by": "delegate:project_engineer (simulated)",
    "note": "within delegated authority (simulation)",
+   "role": null,
    "step": "chase_V-007"
   }
  },
@@ -536,6 +540,7 @@
   "data": {
    "action": "skip",
    "by": "delegate:project_engineer (simulated)",
+   "role": null,
    "step": null
   }
  },
@@ -774,6 +779,7 @@
   "data": {
    "action": "skip",
    "by": "delegate:project_engineer (simulated)",
+   "role": null,
    "step": null
   }
  },

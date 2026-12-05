@@ -1,0 +1,148 @@
+{
+  "scenario": "s7_po_acknowledgements",
+  "title": "New job: chase unacknowledged purchase orders",
+  "goal": "Find which purchase orders have no vendor acknowledgement and email those vendors asking for confirmation.",
+  "planner": {
+    "source": "playbook",
+    "playbook": "chase_po_acknowledgements"
+  },
+  "run": {
+    "status": "done",
+    "day": 3.0,
+    "wall_s": 0.02,
+    "iterations": 11
+  },
+  "metrics": {
+    "emails_sent": 2,
+    "emails_per_vendor": {
+      "V-003": 1,
+      "V-004": 1
+    },
+    "duplicate_sends": 0,
+    "approvals_requested": 2,
+    "approvals_granted": 2,
+    "escalations": 1,
+    "escalated_up_ladder": 0,
+    "dedup_hits": 0,
+    "effects_recovered_after_crash": 0,
+    "crashes_survived": 0,
+    "tool_retries": 0,
+    "injections_quarantined": 0,
+    "duplicate_events_ignored": 0,
+    "late_replies_recovered": 0,
+    "plan_patches": 1,
+    "ledger_entries": 33,
+    "ledger_intact": true,
+    "steps_blocked": 0,
+    "pos_created": 0
+  },
+  "checks": [
+    {
+      "check": "job_status",
+      "ok": true,
+      "detail": "done (want done)"
+    },
+    {
+      "check": "emails_sent",
+      "ok": true,
+      "detail": "2 (want 2)"
+    },
+    {
+      "check": "no_duplicate_sends",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "report_present",
+      "ok": true,
+      "detail": "report composed"
+    },
+    {
+      "check": "ledger_intact",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "escalations",
+      "ok": true,
+      "detail": "1 (want 1)"
+    },
+    {
+      "check": "emails_to",
+      "ok": true,
+      "detail": "['V-003', 'V-004'] (want ['V-003', 'V-004'])"
+    },
+    {
+      "check": "ack_PO-2004",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "not_ack_PO-2006",
+      "ok": true,
+      "detail": false
+    }
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "id": "orders",
+      "capability": "po.list",
+      "status": "done"
+    },
+    {
+      "id": "fan",
+      "capability": "plan.po_fanout",
+      "status": "done"
+    },
+    {
+      "id": "text_V-004",
+      "capability": "mail.compose",
+      "status": "done"
+    },
+    {
+      "id": "mail_V-004",
+      "capability": "mailbox.send",
+      "status": "done"
+    },
+    {
+      "id": "ack_PO-2004",
+      "capability": "po.mark_acknowledged",
+      "status": "done"
+    },
+    {
+      "id": "text_V-003",
+      "capability": "mail.compose",
+      "status": "done"
+    },
+    {
+      "id": "mail_V-003",
+      "capability": "mailbox.send",
+      "status": "skipped"
+    },
+    {
+      "id": "ack_PO-2006",
+      "capability": "po.mark_acknowledged",
+      "status": "skipped"
+    },
+    {
+      "id": "report",
+      "capability": "report.compose",
+      "status": "done"
+    }
+  ],
+  "report_markdown": "# Purchase orders: acknowledgements\n\n## Summary\n- Steps completed: 8 of 8 (this report excluded)\n- Emails sent: 2\n- Replies received: 1; no reply yet or at deadline: 1\n\n## Emails and responses\n| Recipient | Subject | Outcome |\n|---|---|---|\n| V-003 | Request: acknowledgement of purchase order PO-2006 | no reply |\n| V-004 | Request: acknowledgement of purchase order PO-2004 | replied day 1.0: Confirming we have received PO-2004 and it is acknowledged on our side. |\n\n## Purchase order records updated\n- PO-2004: marked acknowledged\n\n## Needs your attention\n- nothing pending\n\n## Sources\npo:PO-2004",
+  "llm": {
+    "mode": "off",
+    "provider": "openrouter",
+    "models": [
+      "openrouter/free"
+    ],
+    "calls": 0,
+    "cached_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cost_usd": 0,
+    "avg_latency_s": 0.0
+  }
+}

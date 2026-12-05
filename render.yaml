@@ -1,0 +1,25 @@
+# Render blueprint: New > Blueprint > pick this repo. One instance only (the process owns the agent's state).
+# The free plan has NO persistent disk: state resets when the service sleeps or redeploys. That is fine for a judged demo;
+# for anything real use a plan with a disk (uncomment the disk block) or Fly/Railway with a volume.
+services:
+  - type: web
+    name: foreman
+    runtime: docker
+    plan: free
+    numInstances: 1
+    healthCheckPath: /api/ready
+    envVars:
+      - key: FOREMAN_HOME
+        value: /data
+      - key: FOREMAN_SIM_CONTROLS
+        value: "1"          # demo build: keeps the simulated-clock panel. Set "0" for a production build.
+      - key: OPENROUTER_API_KEY
+        sync: false         # paste in the dashboard; never commit a key
+      - key: FOREMAN_MODELS
+        sync: false
+      - key: FOREMAN_USERS
+        sync: false         # optional real sign-in, e.g. {"k-1": {"name": "Asha Rao", "role": "project_manager"}}
+    # disk:
+    #   name: foreman-data
+    #   mountPath: /data
+    #   sizeGB: 1

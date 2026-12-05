@@ -8,6 +8,7 @@ import json
 from core.dates import to_day, to_iso
 from core.registry import Capability, FatalToolError
 from .templates import chase_email, po_email
+from .tools import Composer
 
 
 class Planning:
@@ -46,6 +47,53 @@ class Planning:
                               "rationale": f"Record that {vid} did not answer for {r['id']}."})
         return {"output": {"vendors": sorted(by_vendor), "emails_planned": len(chases)}, "sources": [f"submittal_log:{r['id']}" for r in late],
                 "spawn_steps": steps, "add_deps": {"risk": [s["id"] for s in steps]}, "confidence": 0.95}
+
+    # ---------- purchase-order follow-up fan-out (acknowledgements and delivery dates) ----------
+    def po_fanout(self, inputs, ctx):
+        mode = inputs.get("mode", "ack")
+        if mode not in ("ack", "eta"):
+            raise FatalToolError(f"unknown follow-up mode '{mode}' (use ack or eta)")
+        by_vendor = {}
+        for po in inputs["orders"]:
+            by_vendor.setdefault(po["vendor_id"], []).append(po)
+        steps, mails = [], []
+        for vid, pos in sorted(by_vendor.items()):
+            vendor = self.store.vendor(vid)
+            if not vendor:
+                raise FatalToolError(f"purchase order references unknown vendor {vid}")
+            ids = sorted(p["id"] for p in pos)
+            lines = [f"{p['id']}: {p['item']}, ordered {p['order_iso']}" + (f", currently promised {p['promised_iso']}" if p.get("promised_iso") else "") for p in pos]
+            topic = (f"acknowledgement of purchase order{'s' if len(ids) > 1 else ''} {', '.join(ids)}" if mode == "ack"
+                     else f"confirmed delivery date for {', '.join(ids)}")
+            ask = ("Please reply to confirm that you have received and accepted each purchase order." if mode == "ack"
+                   else "Please reply with a firm ship date (YYYY-MM-DD) for each order.")
+            tid, mid = f"text_{vid}", f"mail_{vid}"
+            mails.append(mid)
+            steps.append({"id": tid, "capability": "mail.compose",
+                          "inputs": {"to": vid, "kind": "request", "topic": topic, "points": lines, "ask": ask, "category": mode,
+                                     "meta": {"po": ", ".join(ids)}},
+                          "rationale": f"Write one consolidated {'acknowledgement' if mode == 'ack' else 'delivery-date'} request to {vendor['name']} covering {', '.join(ids)}."})
+            steps.append({"id": mid, "capability": "mailbox.send", "depends_on": [tid], "inputs": f"${tid}.output",
+                          "idempotency_key": f"po-{mode}:{vid}:{'+'.join(ids)}:wk{int(ctx.now // 7)}",
+                          "wait_for": {"event": "reply", "match": {"from": vid}, "deadline_days": 3},
+                          "rationale": f"Send it to {vid} and wait for their reply."})
+            if mode == "ack":
+                for pid in ids:
+                    steps.append({"id": f"ack_{pid}", "capability": "po.mark_acknowledged", "depends_on": [mid],
+                                  "if": {"in": [f"${mid}.reply.intent", ["ack", "promise"]]}, "inputs": {"po_id": pid},
+                                  "rationale": f"Record {pid} as acknowledged once {vid} confirms."})
+            elif len(ids) == 1:   # one order per email: a date in the reply can only mean that order
+                steps.append({"id": f"eta_{ids[0]}", "capability": "po.update_delivery", "depends_on": [mid],
+                              "if": {"eq": [f"${mid}.reply.intent", "promise"]},
+                              "inputs": {"po_id": ids[0], "promised_iso": f"${mid}.reply.promised_iso", "reason": f"confirmed by {vid} in reply"},
+                              "rationale": f"Record the date {vid} gave for {ids[0]} (only when the reply contains a real date)."})
+        deps = [s["id"] for s in steps]
+        out = {"output": {"vendors": sorted(by_vendor), "emails_planned": len(mails), "orders": sorted(p["id"] for pos in by_vendor.values() for p in pos)},
+               "sources": [f"po:{p['id']}" for pos in by_vendor.values() for p in pos], "confidence": 0.95}
+        if steps:
+            out["spawn_steps"] = steps
+            out["add_deps"] = {t: deps for t in inputs.get("hold", ["report"])}
+        return out
 
     # ---------- bid fan-out (Track 1.2) ----------
     def bid_fanout(self, inputs, ctx):
@@ -146,7 +194,10 @@ class Planning:
                 "sources": [f"po:{po['id']}"], "confidence": 0.99}
 
     def capabilities(self):
-        return [Capability("plan.chase_fanout", self.chase_fanout, "read_only", "Expand overdue submittals into one email per vendor plus log updates",
+        return [Capability("plan.po_fanout", self.po_fanout, "read_only",
+                           "Expand open purchase orders into one email per vendor (mode ack = ask them to acknowledge, eta = ask for a firm ship date) plus record updates when they reply",
+                           inputs={"orders": "output of po.list", "mode": "ack|eta", "hold": "optional list of later step ids that must wait"}),
+                Capability("plan.chase_fanout", self.chase_fanout, "read_only", "Expand overdue submittals into one email per vendor plus log updates",
                            inputs={"late": "output of submittal_log.late"}),
                 Capability("plan.bid_fanout", self.bid_fanout, "read_only", "Expand a leveled bid package into compliance and schedule checks",
                            inputs={"leveled": "output of bid.level"}),
@@ -171,10 +222,13 @@ class Reporter:
         work = [s for s in steps if s["capability"] != "report.compose"]
         done = sum(1 for s in work if s["status"] in ("done", "skipped"))
         md += ["## Summary", f"- Steps completed: {done} of {len(work)} (this report excluded)", f"- Emails sent: {len(sent)}"]
+        meta = json.loads(eng.con.execute("SELECT meta FROM jobs WHERE id=?", (job,)).fetchone()["meta"] or "{}")
+        if meta.get("coverage_note"):
+            md += ["", "> **Scope note:** " + meta["coverage_note"]]
         replies = [s for s in sent if (s["result"] or {}).get("reply")]
         silent = [s for s in sent if not (s["result"] or {}).get("reply")]
         if sent:
-            md.append(f"- Vendor replies received: {len(replies)}; no reply yet or at deadline: {len(silent)}")
+            md.append(f"- Replies received: {len(replies)}; no reply yet or at deadline: {len(silent)}")
         for s in by_cap("submittal_log.late")[:1]:
             rows = s["result"]["output"]
             out["late_submittals"] = rows
@@ -182,12 +236,16 @@ class Reporter:
             md += ["", "## Overdue submittals", "| ID | Item | Vendor | Days late |", "|---|---|---|---|"]
             md += [f"| {r['id']} | {r['item']} | {r['vendor_id']} | {r['days_late']} |" for r in rows]
         if sent:
-            md += ["", "## Emails and responses", "| Vendor | Subject | Outcome |", "|---|---|---|"]
+            md += ["", "## Emails and responses", "| Recipient | Subject | Outcome |", "|---|---|---|"]
             for s in sent:
                 rep = (s["result"] or {}).get("reply")
                 to = s["result"]["output"]["to"]
+                said = " ".join((rep or {}).get("text", "").split())[:110].replace("|", "/")
+                late = eng.recall(job, f"{s['id']}.late_reply")
+                later = (f"; **later reply day {late.get('day', '?')}**: " + " ".join(late.get("text", "").split())[:110].replace("|", "/")
+                         + (f" (date given: {late['promised_iso']})" if late.get("promised_iso") else "")) if late else ""
                 md.append(f"| {to} | {s['result']['output'].get('subject', '')[:60]} | " +
-                          (f"replied day {rep.get('day', '?')}: promised {rep.get('promised_iso') or 'no date given'}" if rep else "no reply") + " |")
+                          (f"replied day {rep.get('day', '?')}: {said or 'no text'}" + (f" (date given: {rep['promised_iso']})" if rep.get("promised_iso") else "") if rep else "no reply") + later + " |")
             out["emails"] = [{"to": s["result"]["output"]["to"], "replied": bool((s["result"] or {}).get("reply"))} for s in sent]
         for s in by_cap("risk.assess"):
             o = s["result"]["output"]
@@ -221,13 +279,21 @@ class Reporter:
                 md.append(f"- **Award: {a['vendor_id']} ({a['name']})** bid {a['bid_price']:,.0f}, normalised {a['adjusted_price']:,.0f}, budget {format(o['budget'], ',.0f') if o['budget'] else 'not given'}.")
                 md += [f"  - Warning: {w}" for w in a["warnings"]]
             md += ["", "### Disagreements caught between specialists"] + ([f"- {c['detail']}" for c in o["conflicts"]] or ["- none"])
+        upd = by_cap("po.update_delivery") + by_cap("po.mark_acknowledged")
+        if upd:
+            md += ["", "## Purchase order records updated"]
+            for s in upd:
+                o = s["result"]["output"]
+                src |= set(s["result"]["sources"])
+                md.append(f"- {o['po']}: delivery date recorded as {o['promised_iso']}" if "promised_iso" in o else f"- {o['po']}: marked acknowledged")
         pos = by_cap("po.create")
         if pos:
             p = pos[0]["result"]["output"]
             md += ["", "## Order", f"- {p['id']} placed with {p['vendor_id']} for {p['amount']:,.0f} on {p['order_iso']} (approved by a person)."]
         for s in by_cap("doc.search")[:1]:
             src |= set(s["result"]["sources"])
-            md += ["", "## Reference documents consulted"] + [f"- {h['source']}: {h['text'][:110]}" for h in s["result"]["output"][:4]]
+            hits = Composer._relevant(s["result"]["output"][:4])      # same relevance rule the emails use: do not list passages that are not about the topic
+            md += ["", "## Reference documents consulted"] + [f"- {h['source']}: {Composer._clean(h['text'])[:110]}" for h in hits]
         pend = [i for i in eng.inbox() if i["job_id"] == job]
         md += ["", "## Needs your attention"] + ([f"- ({i['role']}) {i['reason'][:200]}" for i in pend] or ["- nothing pending"])
         out["needs_attention"] = [i["reason"] for i in pend]

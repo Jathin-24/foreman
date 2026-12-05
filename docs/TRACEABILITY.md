@@ -56,7 +56,7 @@ Every requirement from the Track 1 brief and the "What every entry must do" list
 
 | Criterion | Our answer |
 |---|---|
-| Accuracy | Specialists verified on known answers and on modified data; 6 scenarios with machine-checked outcomes |
+| Accuracy | Specialists verified on known answers and on modified data; 11 scenarios with machine-checked outcomes |
 | Customer value | Plain-language approvals, one report a PM can act on, never emails twice |
 | Trustworthiness | Sources everywhere, confidence floor, closed world, tamper-evident log, injection quarantine |
-| Build quality | 71 tests, one-command run, CI, typed API, clear module boundaries, cost and speed stated honestly |
+| Build quality | 120 tests, one-command run, CI, typed API, clear module boundaries, cost and speed stated honestly |

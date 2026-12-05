@@ -1,0 +1,19 @@
+{
+ "id": "s8_rfi_architect",
+ "title": "New job: RFI to the architect",
+ "track": "1.1",
+ "goal": "Draft an RFI to the architect about the short-circuit rating on the 480 V switchgear and send it.",
+ "max_days": 10,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "emails_sent": 1,
+  "emails_to": [
+   "T-001"
+  ],
+  "duplicate_sends": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "escalations": 0
+ }
+}

@@ -1,0 +1,522 @@
+[
+ {
+  "seq": 1,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "job_submitted",
+  "data": {
+   "goal": "Find which purchase orders have no vendor acknowledgement and email those vendors asking for confirmation.",
+   "plan": [
+    {
+     "capability": "po.list",
+     "id": "orders",
+     "inputs": {
+      "unacknowledged": true
+     },
+     "rationale": "List open purchase orders that no vendor has acknowledged (source of truth: PO system)."
+    },
+    {
+     "capability": "plan.po_fanout",
+     "depends_on": [
+      "orders"
+     ],
+     "id": "fan",
+     "inputs": {
+      "hold": [
+       "report"
+      ],
+      "mode": "ack",
+      "orders": "$orders.output"
+     },
+     "rationale": "One email per vendor, plus record updates once they reply (a date is only recorded if the reply contains one)."
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "fan"
+     ],
+     "id": "report",
+     "inputs": {
+      "title": "Purchase orders: acknowledgements"
+     },
+     "rationale": "Report what was asked, what came back and what is still open.",
+     "run_when": "settled"
+    }
+   ],
+   "planner": {
+    "playbook": "chase_po_acknowledgements",
+    "source": "playbook"
+   }
+  }
+ },
+ {
+  "seq": 2,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "po.list",
+   "inputs": {
+    "unacknowledged": true
+   },
+   "step": "orders"
+  }
+ },
+ {
+  "seq": 3,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.list",
+   "confidence": 0.95,
+   "sources": [
+    "po:PO-2004",
+    "po:PO-2006"
+   ],
+   "step": "orders"
+  }
+ },
+ {
+  "seq": 4,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "plan.po_fanout",
+   "inputs": {
+    "hold": [
+     "report"
+    ],
+    "mode": "ack",
+    "orders": [
+     {
+      "acknowledged": false,
+      "activity": "A-160",
+      "amount": 610000,
+      "category": "ups",
+      "id": "PO-2004",
+      "idem_key": null,
+      "item": "1 MW UPS systems",
+      "order_day": -154,
+      "order_iso": "2026-07-01",
+      "promised_day": 230,
+      "promised_iso": "2027-07-20",
+      "quoted_weeks": 55,
+      "status": "ordered",
+      "vendor_id": "V-004"
+     },
+     {
+      "acknowledged": false,
+      "activity": "A-150",
+      "amount": 380000,
+      "category": "switchboard",
+      "id": "PO-2006",
+      "idem_key": null,
+      "item": "480 V switchboards",
+      "order_day": -119,
+      "order_iso": "2026-08-05",
+      "promised_day": 250,
+      "promised_iso": "2027-08-09",
+      "quoted_weeks": 53,
+      "status": "ordered",
+      "vendor_id": "V-003"
+     }
+    ]
+   },
+   "step": "fan"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "plan_patched",
+  "data": {
+   "added": [
+    "text_V-003",
+    "mail_V-003",
+    "ack_PO-2006",
+    "text_V-004",
+    "mail_V-004",
+    "ack_PO-2004"
+   ],
+   "parent": "fan"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "plan.po_fanout",
+   "confidence": 0.95,
+   "sources": [
+    "po:PO-2004",
+    "po:PO-2006"
+   ],
+   "step": "fan"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "ask": "Please reply to confirm that you have received and accepted each purchase order.",
+    "category": "ack",
+    "kind": "request",
+    "meta": {
+     "po": "PO-2006"
+    },
+    "points": [
+     "PO-2006: 480 V switchboards, ordered 2026-08-05, currently promised 2027-08-09"
+    ],
+    "to": "V-003",
+    "topic": "acknowledgement of purchase order PO-2006"
+   },
+   "step": "text_V-003"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.95,
+   "sources": [
+    "directory:V-003"
+   ],
+   "step": "text_V-003"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to V-003: \u201cRequest: acknowledgement of purchase order PO-2006\u201d. Why: Send it to V-003 and wait for their reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "ask": "Please reply to confirm that you have received and accepted each purchase order.",
+    "category": "ack",
+    "kind": "request",
+    "meta": {
+     "po": "PO-2004"
+    },
+    "points": [
+     "PO-2004: 1 MW UPS systems, ordered 2026-07-01, currently promised 2027-07-20"
+    ],
+    "to": "V-004",
+    "topic": "acknowledgement of purchase order PO-2004"
+   },
+   "step": "text_V-004"
+  }
+ },
+ {
+  "seq": 11,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.95,
+   "sources": [
+    "directory:V-004"
+   ],
+   "step": "text_V-004"
+  }
+ },
+ {
+  "seq": 12,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to V-004: \u201cRequest: acknowledgement of purchase order PO-2004\u201d. Why: Send it to V-004 and wait for their reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 13,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 14,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 15,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Cobalt Switchworks,\n\nWe need your help on Project Alpha with: acknowledgement of purchase order PO-2006.\n\nRelevant references from our project documents:\n - PO-2006: 480 V switchboards, ordered 2026-08-05, currently promised 2027-08-09\n\nPlease reply to confirm that you have received and accepted each purchase order.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "ack",
+    "meta": {
+     "kind": "request",
+     "po": "PO-2006"
+    },
+    "subject": "Request: acknowledgement of purchase order PO-2006",
+    "to": "V-003"
+   },
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 16,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "V-003"
+   },
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 17,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Aerolift UPS Co.,\n\nWe need your help on Project Alpha with: acknowledgement of purchase order PO-2004.\n\nRelevant references from our project documents:\n - PO-2004: 1 MW UPS systems, ordered 2026-07-01, currently promised 2027-07-20\n\nPlease reply to confirm that you have received and accepted each purchase order.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "ack",
+    "meta": {
+     "kind": "request",
+     "po": "PO-2004"
+    },
+    "subject": "Request: acknowledgement of purchase order PO-2004",
+    "to": "V-004"
+   },
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 18,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "V-004"
+   },
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 19,
+  "ts": 0.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 0.5
+  }
+ },
+ {
+  "seq": 20,
+  "ts": 1.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 1.0
+  }
+ },
+ {
+  "seq": 21,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "event_received",
+  "data": {
+   "flags": [],
+   "from": "V-004",
+   "kind": "reply",
+   "message_id": "in-1-V-004"
+  }
+ },
+ {
+  "seq": 22,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "event_matched",
+  "data": {
+   "event": 1,
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 23,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "po.mark_acknowledged",
+   "inputs": {
+    "po_id": "PO-2004"
+   },
+   "step": "ack_PO-2004"
+  }
+ },
+ {
+  "seq": 24,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.mark_acknowledged",
+   "confidence": 0.95,
+   "sources": [
+    "po:PO-2004"
+   ],
+   "step": "ack_PO-2004"
+  }
+ },
+ {
+  "seq": 25,
+  "ts": 1.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 1.5
+  }
+ },
+ {
+  "seq": 26,
+  "ts": 2.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 2.0
+  }
+ },
+ {
+  "seq": 27,
+  "ts": 2.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 2.5
+  }
+ },
+ {
+  "seq": 28,
+  "ts": 3.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 3.0
+  }
+ },
+ {
+  "seq": 29,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "escalation_requested",
+  "data": {
+   "level": 0,
+   "reason": "Deadline passed with no 'reply' for step mail_V-003",
+   "role": "project_engineer",
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 30,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "escalation_resolved",
+  "data": {
+   "action": "skip",
+   "by": "delegate:project_engineer (simulated)",
+   "role": null,
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 31,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "step_skipped_condition",
+  "data": {
+   "condition": {
+    "in": [
+     "$mail_V-003.reply.intent",
+     [
+      "ack",
+      "promise"
+     ]
+    ]
+   },
+   "step": "ack_PO-2006"
+  }
+ },
+ {
+  "seq": 32,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "report.compose",
+   "inputs": {
+    "title": "Purchase orders: acknowledgements"
+   },
+   "step": "report"
+  }
+ },
+ {
+  "seq": 33,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "report.compose",
+   "confidence": null,
+   "sources": [
+    "po:PO-2004"
+   ],
+   "step": "report"
+  }
+ }
+]

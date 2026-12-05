@@ -12,6 +12,14 @@
       "po": {
         "delay": 1,
         "text": "Purchase order {po} received and acknowledged. Production slot confirmation to follow."
+      },
+      "ack": {
+        "delay": 1,
+        "text": "Confirming we have received {po} and it is acknowledged on our side."
+      },
+      "eta": {
+        "delay": 2,
+        "text": "For {po}, we will confirm the ship date after our production meeting."
       }
     },
     "promise_iso": "2026-12-12"
@@ -29,6 +37,14 @@
       "po": {
         "delay": 2,
         "text": "Purchase order {po} received."
+      },
+      "ack": {
+        "delay": 1,
+        "text": "Confirming we have received {po} and it is acknowledged on our side."
+      },
+      "eta": {
+        "delay": 2,
+        "text": "For {po}, we will confirm the ship date after our production meeting."
       }
     },
     "promise_iso": "2026-12-12"
@@ -54,9 +70,18 @@
         "delay": 1,
         "text": "Apologies for the delay. Revised {ids} will be sent by {promise}."
       },
-      "po": null
+      "po": null,
+      "ack": {
+        "delay": 1,
+        "text": "Confirming we have received {po} and it is acknowledged on our side."
+      },
+      "eta": {
+        "delay": 2,
+        "text": "For {po}, our confirmed ship date is {promise}."
+      }
     },
-    "promise_iso": "2026-12-10"
+    "promise_iso": "2026-12-10",
+    "eta_iso": "2027-07-20"
   },
   {
     "id": "V-005",
@@ -68,9 +93,18 @@
         "delay": 3,
         "text": "Understood. {ids} will be resubmitted on {promise}."
       },
-      "po": null
+      "po": null,
+      "ack": {
+        "delay": 1,
+        "text": "Confirming we have received {po} and it is acknowledged on our side."
+      },
+      "eta": {
+        "delay": 2,
+        "text": "For {po}, our confirmed ship date is {promise}."
+      }
     },
-    "promise_iso": "2026-12-09"
+    "promise_iso": "2026-12-09",
+    "eta_iso": "2027-08-03"
   },
   {
     "id": "V-006",
@@ -82,7 +116,15 @@
         "delay": 1,
         "text": "Resubmitting {ids} by {promise}."
       },
-      "po": null
+      "po": null,
+      "ack": {
+        "delay": 1,
+        "text": "Confirming we have received {po} and it is acknowledged on our side."
+      },
+      "eta": {
+        "delay": 2,
+        "text": "For {po}, we will confirm the ship date after our production meeting."
+      }
     },
     "promise_iso": "2026-12-08"
   },
@@ -96,8 +138,17 @@
         "delay": 2,
         "text": "Thanks for the reminder. We will resubmit {ids} by {promise}."
       },
-      "po": null
+      "po": null,
+      "ack": {
+        "delay": 1,
+        "text": "Confirming we have received {po} and it is acknowledged on our side."
+      },
+      "eta": {
+        "delay": 2,
+        "text": "For {po}, our confirmed ship date is {promise}."
+      }
     },
-    "promise_iso": "2026-12-14"
+    "promise_iso": "2026-12-14",
+    "eta_iso": "2027-10-04"
   }
 ]

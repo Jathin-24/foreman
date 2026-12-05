@@ -1,7 +1,7 @@
 # 480 V switchgear package: award recommendation and order
 
 ## Summary
-- Steps completed: 8 of 11 (this report excluded)
+- Steps completed: 8 of 12 (this report excluded)
 - Emails sent: 0
 
 ## Bid leveling
@@ -26,8 +26,6 @@
 ## Reference documents consulted
 - doc:rfq_480v.md#L1: # RFQ-480V-01 - 480 V switchgear package (synthetic)
 - doc:26_13_00_switchgear.md#L1: # Spec 26 13 00 - 480 V Switchgear (synthetic)
-- doc:rfq_480v.md#L3: Scope items S1-S9 must be priced. Bidders must state exclusions explicitly.
-- doc:rfq_480v.md#L4: Award recommendation must consider spec compliance (26 13 00), budget and delivery against activity A-150.
 
 ## Needs your attention
 - nothing pending

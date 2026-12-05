@@ -1,0 +1,26 @@
+{
+ "id": "s10_delivery_dates",
+ "title": "New job: firm delivery dates from every vendor",
+ "track": "1.1",
+ "goal": "Ask every vendor with an open purchase order for a firm delivery date and update the PO with what they confirm.",
+ "max_days": 12,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "emails_sent": 4,
+  "emails_to": [
+   "V-003",
+   "V-004",
+   "V-005",
+   "V-007"
+  ],
+  "duplicate_sends": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "po_promised": {
+   "PO-2003": "2027-10-04",
+   "PO-2005": "2027-08-03"
+  },
+  "escalations": 1
+ }
+}

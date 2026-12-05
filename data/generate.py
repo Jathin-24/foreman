@@ -46,7 +46,35 @@ PROMISES = {"V-001": "2026-12-12", "V-002": "2026-12-12", "V-004": "2026-12-10",
             "V-006": "2026-12-08", "V-007": "2026-12-14"}
 for v in vendors:
     v["promise_iso"] = PROMISES.get(v["id"])
+
+# What each vendor says when asked to acknowledge a PO ("ack") or to give a firm ship date ("eta"). V-003 never answers.
+# ETA_ISO is the date they confirm for their open order: V-007 slips two weeks, V-004 holds, V-005 pulls in a week.
+ETA_ISO = {"V-007": "2027-10-04", "V-004": "2027-07-20", "V-005": "2027-08-03"}
+for v in vendors:
+    if v["id"] == "V-003":
+        continue
+    v["sim"]["ack"] = {"delay": 1, "text": "Confirming we have received {po} and it is acknowledged on our side."}
+    if v["id"] in ETA_ISO:
+        v["eta_iso"] = ETA_ISO[v["id"]]
+        v["sim"]["eta"] = {"delay": 2, "text": "For {po}, our confirmed ship date is {promise}."}
+    else:
+        v["sim"]["eta"] = {"delay": 2, "text": "For {po}, we will confirm the ship date after our production meeting."}
 w("vendors.json", vendors)
+
+# Project team: people the agent may write to besides vendors (the same closed address book).
+w("contacts.json", [
+    {"id": "T-001", "name": "Harlow & Pike Architects (synthetic)", "role": "architect", "person": "Architect of record", "email": "rfi@harlowpike.example",
+     "sim": {"rfi": {"delay": 2, "text": "RFI received and logged. We will issue a written clarification by 2026-12-09."},
+             "notice": {"delay": 1, "text": "Noted, thank you."}}},
+    {"id": "T-002", "name": "Meridian Engineering (synthetic)", "role": "engineer_of_record", "person": "Electrical engineer of record", "email": "projects@meridianeng.example",
+     "sim": {"rfi": {"delay": 3, "text": "Received. Breaker ratings are being rechecked against the short-circuit study; response by 2026-12-10."},
+             "notice": {"delay": 1, "text": "Acknowledged."}}},
+    {"id": "T-003", "name": "Project Alpha Site Office (synthetic)", "role": "site_superintendent", "person": "Site superintendent", "email": "site@projectalpha.example",
+     "sim": {"notice": {"delay": 1, "text": "Understood, we will plan the Level 1 electrical room access around this."},
+             "rfi": {"delay": 1, "text": "Passing this to the project engineer today."}}},
+    {"id": "T-004", "name": "Alpha Owner Representative (synthetic)", "role": "owner_representative", "person": "Owner's representative", "email": "owner-rep@alphaowner.example",
+     "sim": {"notice": {"delay": 2, "text": "Thank you for the update."}}},
+])
 
 sub = lambda i, item, v, due, st, po, act, cat: {"id": i, "item": item, "vendor_id": v, "due_day": day(due), "due_iso": due,
                                                   "status": st, "po": po, "activity": act, "category": cat, "spec": None}
@@ -64,12 +92,12 @@ w("submittals.json", [
 po = lambda i, item, v, order, prom, amt, qw, act, cat: {"id": i, "item": item, "vendor_id": v, "order_iso": order,
                                                           "order_day": day(order), "promised_iso": prom, "promised_day": day(prom),
                                                           "amount": amt, "quoted_weeks": qw, "activity": act, "category": cat,
-                                                          "status": "ordered", "idem_key": None}
+                                                          "status": "ordered", "idem_key": None, "acknowledged": False}
 w("purchase_orders.json", [
-    po("PO-2001", "Standby generators", "V-005", "2026-01-12", "2026-09-30", 1900000, 36, None, "generator") | {"status": "delivered"},
-    po("PO-2003", "2500 kVA padmount transformers", "V-007", "2026-06-15", "2027-09-20", 840000, 68, "A-140", "transformer"),
+    po("PO-2001", "Standby generators", "V-005", "2026-01-12", "2026-09-30", 1900000, 36, None, "generator") | {"status": "delivered", "acknowledged": True},
+    po("PO-2003", "2500 kVA padmount transformers", "V-007", "2026-06-15", "2027-09-20", 840000, 68, "A-140", "transformer") | {"acknowledged": True},
     po("PO-2004", "1 MW UPS systems", "V-004", "2026-07-01", "2027-07-20", 610000, 55, "A-160", "ups"),
-    po("PO-2005", "Air-cooled chillers", "V-005", "2026-07-20", "2027-08-10", 480000, 54, "A-170", "chiller"),
+    po("PO-2005", "Air-cooled chillers", "V-005", "2026-07-20", "2027-08-10", 480000, 54, "A-170", "chiller") | {"acknowledged": True},
     po("PO-2006", "480 V switchboards", "V-003", "2026-08-05", "2027-08-09", 380000, 53, "A-150", "switchboard"),
 ])
 w("schedule.json", {"project": "Project Alpha (synthetic data center)", "activities": [

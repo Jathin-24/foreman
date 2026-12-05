@@ -1,0 +1,926 @@
+[
+ {
+  "seq": 1,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "job_submitted",
+  "data": {
+   "goal": "Ask every vendor with an open purchase order for a firm delivery date and update the PO with what they confirm.",
+   "plan": [
+    {
+     "capability": "po.list",
+     "id": "orders",
+     "inputs": {},
+     "rationale": "List open purchase orders (source of truth: PO system)."
+    },
+    {
+     "capability": "plan.po_fanout",
+     "depends_on": [
+      "orders"
+     ],
+     "id": "fan",
+     "inputs": {
+      "hold": [
+       "risk"
+      ],
+      "mode": "eta",
+      "orders": "$orders.output"
+     },
+     "rationale": "One email per vendor, plus record updates once they reply (a date is only recorded if the reply contains one)."
+    },
+    {
+     "capability": "risk.assess",
+     "depends_on": [
+      "fan"
+     ],
+     "id": "risk",
+     "inputs": {
+      "mode": "orders",
+      "scope": "all_orders"
+     },
+     "rationale": "Re-rank schedule risk using the dates vendors confirmed.",
+     "run_when": "settled"
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "risk"
+     ],
+     "id": "report",
+     "inputs": {
+      "title": "Purchase orders: delivery dates"
+     },
+     "rationale": "Report what was asked, what came back and what is still open.",
+     "run_when": "settled"
+    }
+   ],
+   "planner": {
+    "playbook": "po_delivery_dates",
+    "source": "playbook"
+   }
+  }
+ },
+ {
+  "seq": 2,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "po.list",
+   "inputs": {},
+   "step": "orders"
+  }
+ },
+ {
+  "seq": 3,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.list",
+   "confidence": 0.95,
+   "sources": [
+    "po:PO-2003",
+    "po:PO-2004",
+    "po:PO-2005",
+    "po:PO-2006"
+   ],
+   "step": "orders"
+  }
+ },
+ {
+  "seq": 4,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "plan.po_fanout",
+   "inputs": {
+    "hold": [
+     "risk"
+    ],
+    "mode": "eta",
+    "orders": [
+     {
+      "acknowledged": true,
+      "activity": "A-140",
+      "amount": 840000,
+      "category": "transformer",
+      "id": "PO-2003",
+      "idem_key": null,
+      "item": "2500 kVA padmount transformers",
+      "order_day": -170,
+      "order_iso": "2026-06-15",
+      "promised_day": 292,
+      "promised_iso": "2027-09-20",
+      "quoted_weeks": 68,
+      "status": "ordered",
+      "vendor_id": "V-007"
+     },
+     {
+      "acknowledged": false,
+      "activity": "A-160",
+      "amount": 610000,
+      "category": "ups",
+      "id": "PO-2004",
+      "idem_key": null,
+      "item": "1 MW UPS systems",
+      "order_day": -154,
+      "order_iso": "2026-07-01",
+      "promised_day": 230,
+      "promised_iso": "2027-07-20",
+      "quoted_weeks": 55,
+      "status": "ordered",
+      "vendor_id": "V-004"
+     },
+     {
+      "acknowledged": true,
+      "activity": "A-170",
+      "amount": 480000,
+      "category": "chiller",
+      "id": "PO-2005",
+      "idem_key": null,
+      "item": "Air-cooled chillers",
+      "order_day": -135,
+      "order_iso": "2026-07-20",
+      "promised_day": 251,
+      "promised_iso": "2027-08-10",
+      "quoted_weeks": 54,
+      "status": "ordered",
+      "vendor_id": "V-005"
+     },
+     {
+      "acknowledged": false,
+      "activity": "A-150",
+      "amount": 380000,
+      "category": "switchboard",
+      "id": "PO-2006",
+      "idem_key": null,
+      "item": "480 V switchboards",
+      "order_day": -119,
+      "order_iso": "2026-08-05",
+      "promised_day": 250,
+      "promised_iso": "2027-08-09",
+      "quoted_weeks": 53,
+      "status": "ordered",
+      "vendor_id": "V-003"
+     }
+    ]
+   },
+   "step": "fan"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "plan_patched",
+  "data": {
+   "added": [
+    "text_V-003",
+    "mail_V-003",
+    "eta_PO-2006",
+    "text_V-004",
+    "mail_V-004",
+    "eta_PO-2004",
+    "text_V-005",
+    "mail_V-005",
+    "eta_PO-2005",
+    "text_V-007",
+    "mail_V-007",
+    "eta_PO-2003"
+   ],
+   "parent": "fan"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "plan.po_fanout",
+   "confidence": 0.95,
+   "sources": [
+    "po:PO-2003",
+    "po:PO-2004",
+    "po:PO-2005",
+    "po:PO-2006"
+   ],
+   "step": "fan"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "ask": "Please reply with a firm ship date (YYYY-MM-DD) for each order.",
+    "category": "eta",
+    "kind": "request",
+    "meta": {
+     "po": "PO-2006"
+    },
+    "points": [
+     "PO-2006: 480 V switchboards, ordered 2026-08-05, currently promised 2027-08-09"
+    ],
+    "to": "V-003",
+    "topic": "confirmed delivery date for PO-2006"
+   },
+   "step": "text_V-003"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.95,
+   "sources": [
+    "directory:V-003"
+   ],
+   "step": "text_V-003"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to V-003: \u201cRequest: confirmed delivery date for PO-2006\u201d. Why: Send it to V-003 and wait for their reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "ask": "Please reply with a firm ship date (YYYY-MM-DD) for each order.",
+    "category": "eta",
+    "kind": "request",
+    "meta": {
+     "po": "PO-2004"
+    },
+    "points": [
+     "PO-2004: 1 MW UPS systems, ordered 2026-07-01, currently promised 2027-07-20"
+    ],
+    "to": "V-004",
+    "topic": "confirmed delivery date for PO-2004"
+   },
+   "step": "text_V-004"
+  }
+ },
+ {
+  "seq": 11,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.95,
+   "sources": [
+    "directory:V-004"
+   ],
+   "step": "text_V-004"
+  }
+ },
+ {
+  "seq": 12,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to V-004: \u201cRequest: confirmed delivery date for PO-2004\u201d. Why: Send it to V-004 and wait for their reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 13,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "ask": "Please reply with a firm ship date (YYYY-MM-DD) for each order.",
+    "category": "eta",
+    "kind": "request",
+    "meta": {
+     "po": "PO-2005"
+    },
+    "points": [
+     "PO-2005: Air-cooled chillers, ordered 2026-07-20, currently promised 2027-08-10"
+    ],
+    "to": "V-005",
+    "topic": "confirmed delivery date for PO-2005"
+   },
+   "step": "text_V-005"
+  }
+ },
+ {
+  "seq": 14,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.95,
+   "sources": [
+    "directory:V-005"
+   ],
+   "step": "text_V-005"
+  }
+ },
+ {
+  "seq": 15,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to V-005: \u201cRequest: confirmed delivery date for PO-2005\u201d. Why: Send it to V-005 and wait for their reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "mail_V-005"
+  }
+ },
+ {
+  "seq": 16,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "ask": "Please reply with a firm ship date (YYYY-MM-DD) for each order.",
+    "category": "eta",
+    "kind": "request",
+    "meta": {
+     "po": "PO-2003"
+    },
+    "points": [
+     "PO-2003: 2500 kVA padmount transformers, ordered 2026-06-15, currently promised 2027-09-20"
+    ],
+    "to": "V-007",
+    "topic": "confirmed delivery date for PO-2003"
+   },
+   "step": "text_V-007"
+  }
+ },
+ {
+  "seq": 17,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.95,
+   "sources": [
+    "directory:V-007"
+   ],
+   "step": "text_V-007"
+  }
+ },
+ {
+  "seq": 18,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to V-007: \u201cRequest: confirmed delivery date for PO-2003\u201d. Why: Send it to V-007 and wait for their reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "mail_V-007"
+  }
+ },
+ {
+  "seq": 19,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 20,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 21,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "mail_V-005"
+  }
+ },
+ {
+  "seq": 22,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "mail_V-007"
+  }
+ },
+ {
+  "seq": 23,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Cobalt Switchworks,\n\nWe need your help on Project Alpha with: confirmed delivery date for PO-2006.\n\nRelevant references from our project documents:\n - PO-2006: 480 V switchboards, ordered 2026-08-05, currently promised 2027-08-09\n\nPlease reply with a firm ship date (YYYY-MM-DD) for each order.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "eta",
+    "meta": {
+     "kind": "request",
+     "po": "PO-2006"
+    },
+    "subject": "Request: confirmed delivery date for PO-2006",
+    "to": "V-003"
+   },
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 24,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "V-003"
+   },
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 25,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Aerolift UPS Co.,\n\nWe need your help on Project Alpha with: confirmed delivery date for PO-2004.\n\nRelevant references from our project documents:\n - PO-2004: 1 MW UPS systems, ordered 2026-07-01, currently promised 2027-07-20\n\nPlease reply with a firm ship date (YYYY-MM-DD) for each order.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "eta",
+    "meta": {
+     "kind": "request",
+     "po": "PO-2004"
+    },
+    "subject": "Request: confirmed delivery date for PO-2004",
+    "to": "V-004"
+   },
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 26,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "V-004"
+   },
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 27,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Glacier Cooling Inc.,\n\nWe need your help on Project Alpha with: confirmed delivery date for PO-2005.\n\nRelevant references from our project documents:\n - PO-2005: Air-cooled chillers, ordered 2026-07-20, currently promised 2027-08-10\n\nPlease reply with a firm ship date (YYYY-MM-DD) for each order.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "eta",
+    "meta": {
+     "kind": "request",
+     "po": "PO-2005"
+    },
+    "subject": "Request: confirmed delivery date for PO-2005",
+    "to": "V-005"
+   },
+   "step": "mail_V-005"
+  }
+ },
+ {
+  "seq": 28,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "V-005"
+   },
+   "step": "mail_V-005"
+  }
+ },
+ {
+  "seq": 29,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Titan Transformers,\n\nWe need your help on Project Alpha with: confirmed delivery date for PO-2003.\n\nRelevant references from our project documents:\n - PO-2003: 2500 kVA padmount transformers, ordered 2026-06-15, currently promised 2027-09-20\n\nPlease reply with a firm ship date (YYYY-MM-DD) for each order.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "eta",
+    "meta": {
+     "kind": "request",
+     "po": "PO-2003"
+    },
+    "subject": "Request: confirmed delivery date for PO-2003",
+    "to": "V-007"
+   },
+   "step": "mail_V-007"
+  }
+ },
+ {
+  "seq": 30,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "V-007"
+   },
+   "step": "mail_V-007"
+  }
+ },
+ {
+  "seq": 31,
+  "ts": 0.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 0.5
+  }
+ },
+ {
+  "seq": 32,
+  "ts": 1.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 1.0
+  }
+ },
+ {
+  "seq": 33,
+  "ts": 1.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 1.5
+  }
+ },
+ {
+  "seq": 34,
+  "ts": 2.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 2.0
+  }
+ },
+ {
+  "seq": 35,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_received",
+  "data": {
+   "flags": [],
+   "from": "V-004",
+   "kind": "reply",
+   "message_id": "in-1-V-004"
+  }
+ },
+ {
+  "seq": 36,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_received",
+  "data": {
+   "flags": [],
+   "from": "V-005",
+   "kind": "reply",
+   "message_id": "in-2-V-005"
+  }
+ },
+ {
+  "seq": 37,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_received",
+  "data": {
+   "flags": [],
+   "from": "V-007",
+   "kind": "reply",
+   "message_id": "in-3-V-007"
+  }
+ },
+ {
+  "seq": 38,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_matched",
+  "data": {
+   "event": 1,
+   "step": "mail_V-004"
+  }
+ },
+ {
+  "seq": 39,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_matched",
+  "data": {
+   "event": 2,
+   "step": "mail_V-005"
+  }
+ },
+ {
+  "seq": 40,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "event_matched",
+  "data": {
+   "event": 3,
+   "step": "mail_V-007"
+  }
+ },
+ {
+  "seq": 41,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "po.update_delivery",
+   "inputs": {
+    "po_id": "PO-2004",
+    "promised_iso": "2027-07-20",
+    "reason": "confirmed by V-004 in reply"
+   },
+   "step": "eta_PO-2004"
+  }
+ },
+ {
+  "seq": 42,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.update_delivery",
+   "confidence": 0.9,
+   "sources": [
+    "po:PO-2004"
+   ],
+   "step": "eta_PO-2004"
+  }
+ },
+ {
+  "seq": 43,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "po.update_delivery",
+   "inputs": {
+    "po_id": "PO-2005",
+    "promised_iso": "2027-08-03",
+    "reason": "confirmed by V-005 in reply"
+   },
+   "step": "eta_PO-2005"
+  }
+ },
+ {
+  "seq": 44,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.update_delivery",
+   "confidence": 0.9,
+   "sources": [
+    "po:PO-2005"
+   ],
+   "step": "eta_PO-2005"
+  }
+ },
+ {
+  "seq": 45,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "po.update_delivery",
+   "inputs": {
+    "po_id": "PO-2003",
+    "promised_iso": "2027-10-04",
+    "reason": "confirmed by V-007 in reply"
+   },
+   "step": "eta_PO-2003"
+  }
+ },
+ {
+  "seq": 46,
+  "ts": 2.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.update_delivery",
+   "confidence": 0.9,
+   "sources": [
+    "po:PO-2003"
+   ],
+   "step": "eta_PO-2003"
+  }
+ },
+ {
+  "seq": 47,
+  "ts": 2.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 2.5
+  }
+ },
+ {
+  "seq": 48,
+  "ts": 3.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 3.0
+  }
+ },
+ {
+  "seq": 49,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "escalation_requested",
+  "data": {
+   "level": 0,
+   "reason": "Deadline passed with no 'reply' for step mail_V-003",
+   "role": "project_engineer",
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 50,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "escalation_resolved",
+  "data": {
+   "action": "skip",
+   "by": "delegate:project_engineer (simulated)",
+   "role": null,
+   "step": "mail_V-003"
+  }
+ },
+ {
+  "seq": 51,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "step_skipped_condition",
+  "data": {
+   "condition": {
+    "eq": [
+     "$mail_V-003.reply.intent",
+     "promise"
+    ]
+   },
+   "step": "eta_PO-2006"
+  }
+ },
+ {
+  "seq": 52,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "risk.assess",
+   "inputs": {
+    "mode": "orders",
+    "scope": "all_orders"
+   },
+   "step": "risk"
+  }
+ },
+ {
+  "seq": 53,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "risk.assess",
+   "confidence": 0.85,
+   "sources": [
+    "history:chiller",
+    "history:switchboard",
+    "history:transformer",
+    "history:ups",
+    "po:PO-2003",
+    "po:PO-2004",
+    "po:PO-2005",
+    "po:PO-2006",
+    "reply:in-1-V-004",
+    "reply:in-2-V-005",
+    "reply:in-3-V-007",
+    "schedule:A-140",
+    "schedule:A-150",
+    "schedule:A-160",
+    "schedule:A-170",
+    "submittal_log:SUB-12",
+    "submittal_log:SUB-14",
+    "submittal_log:SUB-17",
+    "submittal_log:SUB-19"
+   ],
+   "step": "risk"
+  }
+ },
+ {
+  "seq": 54,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "report.compose",
+   "inputs": {
+    "title": "Purchase orders: delivery dates"
+   },
+   "step": "report"
+  }
+ },
+ {
+  "seq": 55,
+  "ts": 3.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "report.compose",
+   "confidence": null,
+   "sources": [
+    "history:chiller",
+    "history:switchboard",
+    "history:transformer",
+    "history:ups",
+    "po:PO-2003",
+    "po:PO-2004",
+    "po:PO-2005",
+    "po:PO-2006",
+    "reply:in-1-V-004",
+    "reply:in-2-V-005",
+    "reply:in-3-V-007",
+    "schedule:A-140",
+    "schedule:A-150",
+    "schedule:A-160",
+    "schedule:A-170",
+    "submittal_log:SUB-12",
+    "submittal_log:SUB-14",
+    "submittal_log:SUB-17",
+    "submittal_log:SUB-19"
+   ],
+   "step": "report"
+  }
+ }
+]

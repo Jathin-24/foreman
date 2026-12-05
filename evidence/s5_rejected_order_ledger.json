@@ -103,9 +103,29 @@
      }
     },
     {
-     "capability": "report.compose",
+     "capability": "po.mark_acknowledged",
      "depends_on": [
       "po_mail"
+     ],
+     "id": "po_ack",
+     "if": {
+      "in": [
+       "$po_mail.reply.intent",
+       [
+        "ack",
+        "promise"
+       ]
+      ]
+     },
+     "inputs": {
+      "po_id": "$po.output.id"
+     },
+     "rationale": "Record the order as acknowledged once the vendor confirms (so nobody chases an order that is already confirmed)."
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "po_ack"
      ],
      "id": "report",
      "inputs": {
@@ -999,6 +1019,7 @@
   "data": {
    "by": "delegate:director (simulated)",
    "note": "director wants a re-bid (simulation)",
+   "role": null,
    "step": "po"
   }
  },
@@ -1026,6 +1047,16 @@
   "seq": 23,
   "ts": 0.0,
   "job_id": "job-1",
+  "kind": "step_blocked",
+  "data": {
+   "reason": "a dependency was rejected",
+   "step": "po_ack"
+  }
+ },
+ {
+  "seq": 24,
+  "ts": 0.0,
+  "job_id": "job-1",
   "kind": "intent",
   "data": {
    "capability": "report.compose",
@@ -1036,7 +1067,7 @@
   }
  },
  {
-  "seq": 24,
+  "seq": 25,
   "ts": 0.0,
   "job_id": "job-1",
   "kind": "step_done",

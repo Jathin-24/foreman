@@ -1,0 +1,17 @@
+{
+ "id": "s11_cannot_do_part",
+ "title": "Edge: part of the request has no tool",
+ "track": "1.1",
+ "goal": "Reschedule the switchgear delivery to April and notify the site team.",
+ "max_days": 3,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "emails_sent": 0,
+  "duplicate_sends": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "coverage_note": true,
+  "escalations": 0
+ }
+}

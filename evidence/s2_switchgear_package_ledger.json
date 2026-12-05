@@ -103,9 +103,29 @@
      }
     },
     {
-     "capability": "report.compose",
+     "capability": "po.mark_acknowledged",
      "depends_on": [
       "po_mail"
+     ],
+     "id": "po_ack",
+     "if": {
+      "in": [
+       "$po_mail.reply.intent",
+       [
+        "ack",
+        "promise"
+       ]
+      ]
+     },
+     "inputs": {
+      "po_id": "$po.output.id"
+     },
+     "rationale": "Record the order as acknowledged once the vendor confirms (so nobody chases an order that is already confirmed)."
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "po_ack"
      ],
      "id": "report",
      "inputs": {
@@ -999,6 +1019,7 @@
   "data": {
    "by": "delegate:director (simulated)",
    "note": "within delegated authority (simulation)",
+   "role": null,
    "step": "po"
   }
  },
@@ -1095,6 +1116,7 @@
   "data": {
    "by": "delegate:project_engineer (simulated)",
    "note": "within delegated authority (simulation)",
+   "role": null,
    "step": "po_mail"
   }
  },
@@ -1176,6 +1198,33 @@
   "job_id": "job-1",
   "kind": "intent",
   "data": {
+   "capability": "po.mark_acknowledged",
+   "inputs": {
+    "po_id": "PO-2007"
+   },
+   "step": "po_ack"
+  }
+ },
+ {
+  "seq": 34,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "po.mark_acknowledged",
+   "confidence": 0.95,
+   "sources": [
+    "po:PO-2007"
+   ],
+   "step": "po_ack"
+  }
+ },
+ {
+  "seq": 35,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
    "capability": "report.compose",
    "inputs": {
     "title": "480 V switchgear package: award recommendation and order"
@@ -1184,7 +1233,7 @@
   }
  },
  {
-  "seq": 34,
+  "seq": 36,
   "ts": 1.0,
   "job_id": "job-1",
   "kind": "step_done",
@@ -1200,6 +1249,7 @@
     "doc:rfq_480v.md#L3",
     "doc:rfq_480v.md#L4",
     "history:switchgear",
+    "po:PO-2007",
     "rfq:RFQ-480V-01",
     "schedule:A-150",
     "scope_adders",

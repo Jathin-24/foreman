@@ -1,0 +1,19 @@
+{
+ "id": "s9_notice_site",
+ "title": "New job: notify the site team",
+ "track": "1.1",
+ "goal": "Tell the site team that the Level 1 electrical room will be closed on Friday.",
+ "max_days": 6,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "emails_sent": 1,
+  "emails_to": [
+   "T-003"
+  ],
+  "duplicate_sends": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "escalations": 0
+ }
+}

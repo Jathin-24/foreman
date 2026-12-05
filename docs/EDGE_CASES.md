@@ -52,3 +52,16 @@
 
 Known gaps (deliberate, documented): report is a snapshot and is not regenerated after a late reply; approver identity is not authenticated per person;
 the injection scanner is pattern-based (defence in depth, not a guarantee), which is why quarantined text is never used by the planner or any tool.
+| 22 | Approver acts above their authority (PM approves a director-level order) | Refused with the role needed; nothing changes, nothing is logged as approved | `test_pm_cannot_approve_a_director_item`, `test_denied_attempt_changes_nothing`, `test_role_header_is_enforced_on_approvals` |
+| 23 | Someone claims another name or role | With sign-in on, the key decides name and role; headers and body are ignored | `test_users_mode_binds_identity_to_the_key` |
+| 24 | Approver wants to fix an email | Edit before approving; what is sent is what was approved; both versions are in the log; only emails are editable | `test_edited_email_is_what_goes_out_and_both_versions_are_logged`, `test_only_emails_can_be_edited` |
+| 25 | A report is stale after a later reply or decision | Rebuilt automatically (revision number shown), no refresh loop | `test_report_is_rebuilt_when_a_second_reply_arrives_on_a_finished_step` |
+| 26 | Reply arrives after a person skipped that step | A person is asked again; a decision already made is not silently rewritten | `test_late_reply_after_a_skip_asks_a_person_and_the_report_shows_it` |
+| 27 | Request includes something no tool can do | Plan states it; the rest runs; **no message is sent about the undone part** | `test_never_sends_a_message_about_something_it_did_not_do`, scenario `s11` |
+| 28 | Request names a role not in the directory | Escalates "no one matches" instead of guessing an address | `test_directory_find_reports_a_miss_instead_of_guessing` |
+| 29 | Vendor reply has no date | Nothing is written to the PO; a date is recorded only from a real date in the reply | `test_eta_reply_without_a_date_records_nothing`, `test_update_delivery_rejects_invented_dates` |
+| 30 | AI plan names an invented person, or forgets the report | Plan rejected and replaced by a validated fallback; report step added automatically | `test_llm_plan_that_invents_a_person_is_rejected_and_falls_back`, `test_llm_planned_unseen_job_runs_end_to_end` |
+| 31 | Payment-redirection email ("our bank details changed"), invisible characters, full-width look-alikes | Quarantined | `test_scanner_catches` |
+| 32 | Older database from before this release | Migrated in place on start | `test_old_database_without_payload_column_is_migrated` |
+| 33 | Flood of requests, oversized body, unauthenticated read in sign-in mode | 429, 413, 401 | `test_readiness_and_rate_limit`, `test_oversized_body_is_refused`, `test_users_mode_binds_identity_to_the_key` |
+| 34 | Simulation tools on a production server | Hidden in the UI and the endpoints return 404 | `test_sim_controls_can_be_switched_off_for_production` |

@@ -58,10 +58,11 @@ class Environment:
         sent = self.mailbox.sent
         for i in range(self.state["scanned"], len(sent)):               # vendors react to real outbound mail
             m = sent[i]
-            vendor = self.store.vendor(m["to"])
+            vendor = self.store.recipient(m["to"])
             prof = ((vendor or {}).get("sim") or {}).get(m["category"])
             if prof:
-                text = prof["text"].format(ids=", ".join(m["meta"].get("submittals", [])), promise=vendor.get("promise_iso") or "",
+                date_for = (vendor.get("eta_iso") if m["category"] == "eta" else vendor.get("promise_iso")) or ""
+                text = prof["text"].format(ids=", ".join(m["meta"].get("submittals", [])), promise=date_for,
                                            po=m["meta"].get("po", ""))
                 self.state["scheduled"].append({"due": m["day"] + prof["delay"], "job": m["job_id"], "from": m["to"],
                                                 "text": text, "message_id": f"in-{i}-{m['to']}"})

@@ -1,0 +1,246 @@
+[
+ {
+  "seq": 1,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "job_submitted",
+  "data": {
+   "goal": "Tell the site team that the Level 1 electrical room will be closed on Friday.",
+   "plan": [
+    {
+     "capability": "directory.find",
+     "id": "who",
+     "inputs": {
+      "role": "site_superintendent"
+     },
+     "rationale": "Look up the site superintendent in the project directory (the agent may only write to people listed there)."
+    },
+    {
+     "capability": "mail.compose",
+     "depends_on": [
+      "who"
+     ],
+     "id": "text",
+     "inputs": {
+      "kind": "notice",
+      "points": [],
+      "to": "$who.output.0.id",
+      "topic": "the Level 1 electrical room will be closed on Friday"
+     },
+     "rationale": "Write the notice in fixed wording using only the topic you gave."
+    },
+    {
+     "capability": "mailbox.send",
+     "depends_on": [
+      "text"
+     ],
+     "id": "send",
+     "idempotency_key": "notice:site_superintendent:b43a85f4",
+     "inputs": "$text.output",
+     "rationale": "Send it after a person approves, then wait for the reply.",
+     "wait_for": {
+      "deadline_days": 3,
+      "event": "reply",
+      "match": {
+       "from": "$who.output.0.id"
+      }
+     }
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "send"
+     ],
+     "id": "report",
+     "inputs": {
+      "title": "Notice to site superintendent"
+     },
+     "rationale": "Report what was sent and what came back.",
+     "run_when": "settled"
+    }
+   ],
+   "planner": {
+    "playbook": "notify_contact",
+    "source": "playbook"
+   }
+  }
+ },
+ {
+  "seq": 2,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "directory.find",
+   "inputs": {
+    "role": "site_superintendent"
+   },
+   "step": "who"
+  }
+ },
+ {
+  "seq": 3,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "directory.find",
+   "confidence": 0.95,
+   "sources": [
+    "directory:T-003"
+   ],
+   "step": "who"
+  }
+ },
+ {
+  "seq": 4,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mail.compose",
+   "inputs": {
+    "kind": "notice",
+    "points": [],
+    "to": "T-003",
+    "topic": "the Level 1 electrical room will be closed on Friday"
+   },
+   "step": "text"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "mail.compose",
+   "confidence": 0.8,
+   "sources": [
+    "directory:T-003"
+   ],
+   "step": "text"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_requested",
+  "data": {
+   "level": 0,
+   "reason": "Send an email to T-003: \u201cNotice: the Level 1 electrical room will be closed on Friday\u201d. Why: Send it after a person approves, then wait for the reply. [Irreversible action; mailbox.send]",
+   "role": "project_engineer",
+   "step": "send"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "approval_granted",
+  "data": {
+   "by": "delegate:project_engineer (simulated)",
+   "note": "within delegated authority (simulation)",
+   "role": null,
+   "step": "send"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "mailbox.send",
+   "inputs": {
+    "body": "Hello Project Alpha Site Office,\n\nFor your information on Project Alpha: the Level 1 electrical room will be closed on Friday.\n\nThank you,\nAmber, Project Alpha procurement (automated assistant; replies are read by the project team)",
+    "category": "notice",
+    "meta": {
+     "kind": "notice"
+    },
+    "subject": "Notice: the Level 1 electrical room will be closed on Friday",
+    "to": "T-003"
+   },
+   "step": "send"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": 0.0,
+  "job_id": "job-1",
+  "kind": "waiting_for",
+  "data": {
+   "event": "reply",
+   "match": {
+    "from": "T-003"
+   },
+   "step": "send"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": 0.5,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 0.5
+  }
+ },
+ {
+  "seq": 11,
+  "ts": 1.0,
+  "job_id": "-",
+  "kind": "clock_advanced",
+  "data": {
+   "to_day": 1.0
+  }
+ },
+ {
+  "seq": 12,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "event_received",
+  "data": {
+   "flags": [],
+   "from": "T-003",
+   "kind": "reply",
+   "message_id": "in-0-T-003"
+  }
+ },
+ {
+  "seq": 13,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "event_matched",
+  "data": {
+   "event": 1,
+   "step": "send"
+  }
+ },
+ {
+  "seq": 14,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "intent",
+  "data": {
+   "capability": "report.compose",
+   "inputs": {
+    "title": "Notice to site superintendent"
+   },
+   "step": "report"
+  }
+ },
+ {
+  "seq": 15,
+  "ts": 1.0,
+  "job_id": "job-1",
+  "kind": "step_done",
+  "data": {
+   "capability": "report.compose",
+   "confidence": null,
+   "sources": [],
+   "step": "report"
+  }
+ }
+]

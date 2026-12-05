@@ -12,7 +12,8 @@
     "activity": null,
     "category": "generator",
     "status": "delivered",
-    "idem_key": null
+    "idem_key": null,
+    "acknowledged": true
   },
   {
     "id": "PO-2003",
@@ -27,7 +28,8 @@
     "activity": "A-140",
     "category": "transformer",
     "status": "ordered",
-    "idem_key": null
+    "idem_key": null,
+    "acknowledged": true
   },
   {
     "id": "PO-2004",
@@ -42,7 +44,8 @@
     "activity": "A-160",
     "category": "ups",
     "status": "ordered",
-    "idem_key": null
+    "idem_key": null,
+    "acknowledged": false
   },
   {
     "id": "PO-2005",
@@ -57,7 +60,8 @@
     "activity": "A-170",
     "category": "chiller",
     "status": "ordered",
-    "idem_key": null
+    "idem_key": null,
+    "acknowledged": true
   },
   {
     "id": "PO-2006",
@@ -72,6 +76,7 @@
     "activity": "A-150",
     "category": "switchboard",
     "status": "ordered",
-    "idem_key": null
+    "idem_key": null,
+    "acknowledged": false
   }
 ]

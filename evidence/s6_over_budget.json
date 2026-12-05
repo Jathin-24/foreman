@@ -9,7 +9,7 @@
   "run": {
     "status": "needs_human",
     "day": 0.0,
-    "wall_s": 0.03,
+    "wall_s": 0.01,
     "iterations": 2
   },
   "metrics": {
@@ -118,6 +118,11 @@
       "status": "pending"
     },
     {
+      "id": "po_ack",
+      "capability": "po.mark_acknowledged",
+      "status": "pending"
+    },
+    {
       "id": "report",
       "capability": "report.compose",
       "status": "pending"
@@ -126,6 +131,7 @@
   "report_markdown": null,
   "llm": {
     "mode": "off",
+    "provider": "openrouter",
     "models": [
       "openrouter/free"
     ],

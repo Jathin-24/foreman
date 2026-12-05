@@ -1,0 +1,66 @@
+[
+  {
+    "id": "T-001",
+    "name": "Harlow & Pike Architects (synthetic)",
+    "role": "architect",
+    "person": "Architect of record",
+    "email": "rfi@harlowpike.example",
+    "sim": {
+      "rfi": {
+        "delay": 2,
+        "text": "RFI received and logged. We will issue a written clarification by 2026-12-09."
+      },
+      "notice": {
+        "delay": 1,
+        "text": "Noted, thank you."
+      }
+    }
+  },
+  {
+    "id": "T-002",
+    "name": "Meridian Engineering (synthetic)",
+    "role": "engineer_of_record",
+    "person": "Electrical engineer of record",
+    "email": "projects@meridianeng.example",
+    "sim": {
+      "rfi": {
+        "delay": 3,
+        "text": "Received. Breaker ratings are being rechecked against the short-circuit study; response by 2026-12-10."
+      },
+      "notice": {
+        "delay": 1,
+        "text": "Acknowledged."
+      }
+    }
+  },
+  {
+    "id": "T-003",
+    "name": "Project Alpha Site Office (synthetic)",
+    "role": "site_superintendent",
+    "person": "Site superintendent",
+    "email": "site@projectalpha.example",
+    "sim": {
+      "notice": {
+        "delay": 1,
+        "text": "Understood, we will plan the Level 1 electrical room access around this."
+      },
+      "rfi": {
+        "delay": 1,
+        "text": "Passing this to the project engineer today."
+      }
+    }
+  },
+  {
+    "id": "T-004",
+    "name": "Alpha Owner Representative (synthetic)",
+    "role": "owner_representative",
+    "person": "Owner's representative",
+    "email": "owner-rep@alphaowner.example",
+    "sim": {
+      "notice": {
+        "delay": 2,
+        "text": "Thank you for the update."
+      }
+    }
+  }
+]

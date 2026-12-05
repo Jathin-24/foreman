@@ -1,0 +1,122 @@
+{
+  "scenario": "s11_cannot_do_part",
+  "title": "Edge: part of the request has no tool",
+  "goal": "Reschedule the switchgear delivery to April and notify the site team.",
+  "planner": {
+    "source": "playbook",
+    "playbook": "investigate_and_report",
+    "note": "Unrecognised job type: running read-only investigation; no irreversible actions.",
+    "coverage_note": "This request includes an action I have no tool for ('reschedule'), and sending a message about something I did not do would be misleading, so this job is limited to a read-only investigation (schedule, open orders, late submittals, project documents). Nothing is sent or changed. Turn on the AI planner, or rephrase using a supported job (chase submittals, order a package, chase PO acknowledgements or delivery dates, send an RFI or a notice to a named role), to have Amber take action."
+  },
+  "run": {
+    "status": "done",
+    "day": 0.0,
+    "wall_s": 0.0,
+    "iterations": 1
+  },
+  "metrics": {
+    "emails_sent": 0,
+    "emails_per_vendor": {},
+    "duplicate_sends": 0,
+    "approvals_requested": 0,
+    "approvals_granted": 0,
+    "escalations": 0,
+    "escalated_up_ladder": 0,
+    "dedup_hits": 0,
+    "effects_recovered_after_crash": 0,
+    "crashes_survived": 0,
+    "tool_retries": 0,
+    "injections_quarantined": 0,
+    "duplicate_events_ignored": 0,
+    "late_replies_recovered": 0,
+    "plan_patches": 0,
+    "ledger_entries": 13,
+    "ledger_intact": true,
+    "steps_blocked": 0,
+    "pos_created": 0
+  },
+  "checks": [
+    {
+      "check": "job_status",
+      "ok": true,
+      "detail": "done (want done)"
+    },
+    {
+      "check": "emails_sent",
+      "ok": true,
+      "detail": "0 (want 0)"
+    },
+    {
+      "check": "no_duplicate_sends",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "report_present",
+      "ok": true,
+      "detail": "report composed"
+    },
+    {
+      "check": "ledger_intact",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "escalations",
+      "ok": true,
+      "detail": "0 (want 0)"
+    },
+    {
+      "check": "coverage_note",
+      "ok": true,
+      "detail": "This request includes an action I have no tool for ('resched"
+    }
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "id": "sched",
+      "capability": "schedule.query",
+      "status": "done"
+    },
+    {
+      "id": "orders",
+      "capability": "po.list",
+      "status": "done"
+    },
+    {
+      "id": "late",
+      "capability": "submittal_log.late",
+      "status": "done"
+    },
+    {
+      "id": "docs",
+      "capability": "doc.search",
+      "status": "done"
+    },
+    {
+      "id": "risk",
+      "capability": "risk.assess",
+      "status": "done"
+    },
+    {
+      "id": "report",
+      "capability": "report.compose",
+      "status": "done"
+    }
+  ],
+  "report_markdown": "# Report: Reschedule the switchgear delivery to April and notify the site team.\n\n## Summary\n- Steps completed: 5 of 5 (this report excluded)\n- Emails sent: 0\n\n> **Scope note:** This request includes an action I have no tool for ('reschedule'), and sending a message about something I did not do would be misleading, so this job is limited to a read-only investigation (schedule, open orders, late submittals, project documents). Nothing is sent or changed. Turn on the AI planner, or rephrase using a supported job (chase submittals, order a package, chase PO acknowledgements or delivery dates, send an RFI or a notice to a named role), to have Amber take action.\n\n## Overdue submittals\n| ID | Item | Vendor | Days late |\n|---|---|---|---|\n| SUB-12 | 2500 kVA padmount transformer | V-007 | 16 |\n| SUB-14 | 1 MW UPS system | V-004 | 12 |\n| SUB-15 | UPS battery cabinets | V-004 | 10 |\n| SUB-19 | 480 V switchboards | V-003 | 9 |\n| SUB-17 | Air-cooled chiller 1200 ton | V-005 | 8 |\n| SUB-21 | Fire alarm control panel | V-006 | 1 |\n\n## Schedule risk (ranked, P50 / P90 arrival)\n| Order | Item | Level | Arrival P50 | Arrival P90 | Latest start | Project delay P50 (d) | Confidence |\n|---|---|---|---|---|---|---|---|\n| PO-2003 | 2500 kVA padmount transformers | **critical** | 2027-11-22 | 2028-01-22 | 2027-10-18 | 35 | 0.75 |\n| PO-2006 | 480 V switchboards | **high** | 2027-09-11 | 2027-10-24 | 2027-10-08 | 0 | 0.75 |\n| PO-2005 | Air-cooled chillers | **watch** | 2027-09-09 | 2027-10-07 | 2027-11-22 | 0 | 0.75 |\n| PO-2004 | 1 MW UPS systems | **low** | 2027-08-20 | 2027-09-11 | 2027-10-13 | 0 | 0.75 |\n\n### Recommended actions\n- **PO-2003 (critical):** Escalate V-007 to an executive contact, request expedite or partial shipment of 2500 kVA padmount transformers, evaluate alternates, and ask the scheduler to resequence downstream work.\n- **PO-2006 (high):** Get a firm date in writing, hold weekly check-ins, and pre-qualify an alternate supplier. Vendor has not answered: escalate by phone.\n- **PO-2005 (watch):** Monitor: confirm the resubmittal lands on the promised date; this item is consuming float.\n\n### Why (drivers)\n- PO-2003: no vendor reply; assumed resubmittal in 7 days; SUB-12 is 16 days overdue; approval slips 23 days; historical transformer lead times overrun P50 x1.14, P90 x1.35 (n=12)\n- PO-2006: no vendor reply; assumed resubmittal in 7 days; SUB-19 is 9 days overdue; approval slips 16 days; historical switchboard lead times overrun P50 x1.07, P90 x1.25 (n=12)\n- PO-2005: no vendor reply; assumed resubmittal in 7 days; SUB-17 is 8 days overdue; approval slips 15 days; historical chiller lead times overrun P50 x1.06, P90 x1.17 (n=12)\n\n### Assumptions\n- Submittal review takes 14 days.\n- Silent vendors are assumed to resubmit in 7 days.\n- Lead-time ratios come from synthetic history (docs/DATA.md).\n\n## Reference documents consulted\n- doc:rfq_480v.md#L4: Award recommendation must consider spec compliance (26 13 00), budget and delivery against activity A-150.\n- doc:26_13_00_switchgear.md#L1: # Spec 26 13 00 - 480 V Switchgear (synthetic)\n- doc:project_notes.md#L4: Switchgear lineup is installed in the Level 1 electrical room (A-150).\n- doc:rfq_480v.md#L1: # RFQ-480V-01 - 480 V switchgear package (synthetic)\n\n## Needs your attention\n- nothing pending\n\n## Sources\ndoc:26_13_00_switchgear.md#L1, doc:project_notes.md#L4, doc:rfq_480v.md#L1, doc:rfq_480v.md#L4, history:chiller, history:switchboard, history:transformer, history:ups, po:PO-2003, po:PO-2004, po:PO-2005, po:PO-2006, schedule:A-140, schedule:A-150, schedule:A-160, schedule:A-170, submittal_log:SUB-12, submittal_log:SUB-14, submittal_log:SUB-15, submittal_log:SUB-17, submittal_log:SUB-19, submittal_log:SUB-21",
+  "llm": {
+    "mode": "off",
+    "provider": "openrouter",
+    "models": [
+      "openrouter/free"
+    ],
+    "calls": 0,
+    "cached_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cost_usd": 0,
+    "avg_latency_s": 0.0
+  }
+}

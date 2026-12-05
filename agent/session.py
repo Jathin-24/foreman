@@ -40,7 +40,7 @@ class Session:
                              {"after_effect": self._maybe_crash})
         self.env = Environment(self.home / "env_state.json", self.scenario, self.store, self.mailbox)
         if self.llm.available:
-            self.planner = LLMPlanner(self.llm, lambda: self.registry, lambda: self.store.vendors())
+            self.planner = LLMPlanner(self.llm, lambda: self.registry, lambda: {**self.store.vendors(), **self.store.contacts()})
         else:
             self.planner = PlaybookPlanner()
 
@@ -62,9 +62,34 @@ class Session:
     # ---- jobs ----
     def start(self, goal=None):
         goal = goal or self.scenario["goal"]
-        plan = self.planner.plan(goal)
+        plan = self.planner.plan(goal, context={"day": self.engine.now()})
         self.job_id = self.engine.submit_job(goal, plan.steps, meta=plan.meta)
         return self.job_id
+
+    def preview(self, goal):
+        """Plan a job WITHOUT starting it, so a person can read what Amber intends to do (and what will need sign-off)."""
+        from core.plan import validate_plan
+        plan = self.planner.plan(goal, context={"day": self.engine.now()})
+        validate_plan(plan.steps, self.registry, frozenset(), self.engine.policy["max_steps_per_job"])
+        steps = []
+        for st in plan.steps:
+            cap = self.registry.get(st["capability"])
+            inp = st.get("inputs") if isinstance(st.get("inputs"), dict) else {}
+            d = self.engine.policy.evaluate(cap, inp)
+            steps.append({"id": st["id"], "capability": cap.name, "rationale": st["rationale"], "depends_on": st.get("depends_on", []),
+                          "reversibility": cap.reversibility, "needs_approval": d.require_approval,
+                          "approver": self.engine.policy["ladder"][d.level] if d.require_approval else None,
+                          "approval_reason": d.reason if d.require_approval else None,
+                          "waits_for_reply": bool(st.get("wait_for"))})
+        note = ("Macro steps (for example one email per vendor) expand into more steps once their inputs are known; "
+                "every email still needs approval.") if any(c["capability"].startswith("plan.") for c in steps) else None
+        return {"goal": goal, "planner": plan.meta, "steps": steps, "note": note,
+                "irreversible_steps": sum(1 for c in steps if c["reversibility"] == "irreversible")}
+
+    def select_job(self, job_id):
+        if not any(j["id"] == job_id for j in self.engine.jobs()):
+            raise KeyError(job_id)
+        self.job_id = job_id
 
     def status(self):
         if not self.job_id:
@@ -146,11 +171,15 @@ class Session:
                 "plan_patches": kinds.get("plan_patched", 0), "ledger_entries": len(tl), "ledger_intact": ok,
                 "steps_blocked": kinds.get("step_blocked", 0), "pos_created": sum(1 for p in self.store.load("purchase_orders.json") if p.get("idem_key"))}
 
-    def state(self):
-        out = {"day": self.engine.now(), "job_id": self.job_id, "scenario": {k: self.scenario.get(k) for k in ("id", "title", "goal")},
+    def state(self, job_id=None):
+        jid = job_id or self.job_id
+        sent = self.mailbox.sent
+        mine = [m for m in sent if m["job_id"] == jid] if jid else sent
+        out = {"day": self.engine.now(), "job_id": jid, "jobs": self.engine.jobs(),
+               "scenario": {k: self.scenario.get(k) for k in ("id", "title", "goal")},
                "metrics": self.metrics(), "llm": self.llm.usage(), "capabilities": self.registry.manifest(),
-               "emails": self.mailbox.sent[-12:], "inbox_all": self.engine.inbox(),
-               "ledger": self.engine.ledger.timeline()[-400:], "crash_armed": sorted(self.crash_steps)}
-        if self.job_id:
-            out["snapshot"] = self.engine.snapshot(self.job_id)
+               "emails": mine[-25:], "inbox_all": self.engine.inbox(),
+               "ledger": self.engine.ledger.timeline()[-600:], "crash_armed": sorted(self.crash_steps)}
+        if jid:
+            out["snapshot"] = self.engine.snapshot(jid)
         return out

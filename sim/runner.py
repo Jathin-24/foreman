@@ -52,6 +52,18 @@ def check(sc, s, run):
         add("escalations", m["escalations"] == e["escalations"], f"{m['escalations']} (want {e['escalations']})")
     if "min_tool_retries" in e:
         add("tool_retries", m["tool_retries"] >= e["min_tool_retries"], m["tool_retries"])
+    if "emails_to" in e:
+        got = sorted({m["to"] for m in s.mailbox.sent})
+        add("emails_to", got == sorted(e["emails_to"]), f"{got} (want {sorted(e['emails_to'])})")
+    pos = {p["id"]: p for p in s.store.load("purchase_orders.json")}
+    for po in e.get("po_acknowledged", []):
+        add(f"ack_{po}", pos[po].get("acknowledged") is True, pos[po].get("acknowledged"))
+    for po in e.get("po_not_acknowledged", []):
+        add(f"not_ack_{po}", not pos[po].get("acknowledged"), pos[po].get("acknowledged"))
+    for po, iso in e.get("po_promised", {}).items():
+        add(f"promised_{po}", pos[po].get("promised_iso") == iso, f"{pos[po].get('promised_iso')} (want {iso})")
+    if "coverage_note" in e:
+        add("coverage_note", bool(snap["job"]["meta"].get("coverage_note")) == e["coverage_note"], snap["job"]["meta"].get("coverage_note", "")[:60] or "none")
     dec = next((d["result"]["output"] for d in s.engine.step_details(s.job_id) if d["capability"] == "conductor.decide" and d["result"]), None)
     if "award_vendor" in e:
         got = (dec or {}).get("award", {}) or {}

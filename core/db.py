@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS intents(
   status TEXT, result TEXT, ts REAL);
 CREATE TABLE IF NOT EXISTS human_items(
   id INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT, step_id TEXT, kind TEXT, level INTEGER,
-  reason TEXT, status TEXT, created_at REAL, decided_by TEXT, decided_at REAL, note TEXT, detail TEXT);
+  reason TEXT, status TEXT, created_at REAL, decided_by TEXT, decided_at REAL, note TEXT, detail TEXT, payload TEXT);
 CREATE TABLE IF NOT EXISTS reminders(
   id INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT, step_id TEXT, due_at REAL,
   kind TEXT, note TEXT, fired INTEGER DEFAULT 0);
@@ -31,10 +31,20 @@ CREATE TABLE IF NOT EXISTS events(
 """
 
 
+MIGRATIONS = [("human_items", "payload", "TEXT")]   # (table, column, type): columns added after the first release
+
+
 def connect(path: str) -> sqlite3.Connection:
     con = sqlite3.connect(path, isolation_level=None, timeout=10, check_same_thread=False)  # callers serialise access (API holds a lock)
     con.row_factory = sqlite3.Row
+    con.execute("PRAGMA busy_timeout=10000")
+    if path != ":memory:":
+        con.execute("PRAGMA journal_mode=WAL")      # readers never block the writer; survives a crash mid-write
+        con.execute("PRAGMA synchronous=NORMAL")
     con.executescript(SCHEMA)
+    for table, col, typ in MIGRATIONS:               # an older database keeps working: add the column once
+        if col not in {r["name"] for r in con.execute(f"PRAGMA table_info({table})")}:
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
     return con
 
 

@@ -103,9 +103,29 @@
      }
     },
     {
-     "capability": "report.compose",
+     "capability": "po.mark_acknowledged",
      "depends_on": [
       "po_mail"
+     ],
+     "id": "po_ack",
+     "if": {
+      "in": [
+       "$po_mail.reply.intent",
+       [
+        "ack",
+        "promise"
+       ]
+      ]
+     },
+     "inputs": {
+      "po_id": "$po.output.id"
+     },
+     "rationale": "Record the order as acknowledged once the vendor confirms (so nobody chases an order that is already confirmed)."
+    },
+    {
+     "capability": "report.compose",
+     "depends_on": [
+      "po_ack"
      ],
      "id": "report",
      "inputs": {

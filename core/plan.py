@@ -3,7 +3,7 @@ import re
 
 from .registry import PlanError
 
-VENDOR_ID = re.compile(r"^V-\d+$")
+VENDOR_ID = re.compile(r"^[VT]-\d+$")
 
 
 def validate_plan(steps, registry, existing=frozenset(), max_steps=200):
@@ -49,10 +49,10 @@ def _refs(v):
 
 
 def check_entities(steps, known_vendors):
-    """Closed-world guard: a plan may only name vendors that exist in the directory."""
+    """Closed-world guard: a plan may only name vendors or team contacts that exist in the directory."""
     def walk(v):
         if isinstance(v, str) and VENDOR_ID.match(v) and v not in known_vendors:
-            raise PlanError(f"plan names vendor '{v}' which is not in the vendor directory (possible invention)")
+            raise PlanError(f"plan names vendor '{v}' which is not in the project directory (possible invention)")
         if isinstance(v, dict):
             for x in v.values():
                 walk(x)

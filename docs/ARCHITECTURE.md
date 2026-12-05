@@ -99,7 +99,7 @@ Downstream steps (`po.create`, PO email) carry `if: $decide.output.award`, so wi
 | Waiting | Virtual clock, polled | Real scheduler wakes jobs at the next `due_at` |
 | Tools | Simulated adapters | Gmail/Outlook, Procore, ERP adapters behind the same `Capability` interface |
 | Models | OpenRouter chain with cache | Per-role model routing; local open-weight models for private deployment |
-| Identity | `by` field | SSO, per-role approval rights, 4-eyes for large POs |
+| Identity | Per-person keys (`FOREMAN_USERS`) bind name and role; the engine enforces the approval ladder | SSO, key rotation, 4-eyes for large POs |
 
 ## 9. Design decisions
 
@@ -107,3 +107,14 @@ Downstream steps (`po.create`, PO email) carry `if: $decide.output.award`, so wi
 * **Deterministic specialists.** They cannot hallucinate, run offline, cost nothing and are easy to test. An LLM can be added inside a specialist later (e.g. extracting exclusions from PDFs) without changing its contract.
 * **Single-file UI.** No build step for judges. It talks to the same REST API as any other client.
 * **Simulated world with reactive vendors.** Replies depend on what the agent actually sent, so tests cannot be gamed by a fixed script.
+
+## 10. Release 2 additions
+
+* **Closed address book.** `contacts.json` (team) joins `vendors.json`; `Registry`, the plan validator and `mailbox.send` all use the same directory, so neither a plan nor a tool can address someone who is not listed.
+* **Composer, not free text.** `mail.compose` builds emails from fixed wording plus structured facts (topic, cited document lines). A person still approves every send, and may edit the text first; the edit is applied to the stored step and both versions are written to the ledger.
+* **Roles are enforced in the engine** (`Engine._check_role`), not in the UI or the API. `role=None` is the trusted internal path used by tests and the simulated delegate; every API call passes a role, taken from the sign-in key when `FOREMAN_USERS` is set.
+* **Reports are living snapshots.** Any event that changes what a report says (a late reply, a person's decision, a new item for a person) marks it stale in `meta`; the next `tick` rebuilds it, bumps `revision`, and logs `report_refreshed`. Marking is persisted, so a crash cannot lose it.
+* **Honest scope.** Offline playbooks are routed by intent; a request with an action no tool can perform produces `meta.coverage_note`, shown in the plan preview, the job page and the report. The planner never plans a message about the undone action.
+* **Plan preview.** `POST /api/jobs/preview` plans without storing or running anything and annotates each step with whether and from whom it needs approval, using the same policy the engine uses.
+* **Conditions** support `eq` and `in` as well as truthiness, and an unresolved reference compares as `None`, so a record update can be conditioned on "the reply contained a real date" without ever being accidentally true.
+* **Server hardening.** Strict CSP (no inline script or style), request ids and JSON logs, size and rate limits, readiness that verifies the ledger chain, WAL-mode SQLite with in-place migrations.

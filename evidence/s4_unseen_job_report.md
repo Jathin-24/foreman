@@ -4,6 +4,8 @@
 - Steps completed: 5 of 5 (this report excluded)
 - Emails sent: 0
 
+> **Scope note:** This request was not matched to a job type I can plan offline, so this job is limited to a read-only investigation (schedule, open orders, late submittals, project documents). Nothing is sent or changed. Turn on the AI planner, or rephrase using a supported job (chase submittals, order a package, chase PO acknowledgements or delivery dates, send an RFI or a notice to a named role), to have Amber take action.
+
 ## Overdue submittals
 | ID | Item | Vendor | Days late |
 |---|---|---|---|
@@ -38,13 +40,11 @@
 - Lead-time ratios come from synthetic history (docs/DATA.md).
 
 ## Reference documents consulted
-- doc:project_notes.md#L3: - Level 3 plant room houses the chillers (A-170) and chilled-water pumps.
-- doc:project_notes.md#L4: - Switchgear lineup is installed in the Level 1 electrical room (A-150).
-- doc:project_notes.md#L5: - Energization milestone A-200 is the contractual date.
-- doc:project_notes.md#L6: - Submittal review cycle assumed 14 days per the specs (Division 01).
+- doc:project_notes.md#L3: Level 3 plant room houses the chillers (A-170) and chilled-water pumps.
+- doc:project_notes.md#L4: Switchgear lineup is installed in the Level 1 electrical room (A-150).
 
 ## Needs your attention
 - nothing pending
 
 ## Sources
-doc:project_notes.md#L3, doc:project_notes.md#L4, doc:project_notes.md#L5, doc:project_notes.md#L6, history:chiller, history:switchboard, history:transformer, history:ups, po:PO-2003, po:PO-2004, po:PO-2005, po:PO-2006, schedule:A-140, schedule:A-150, schedule:A-160, schedule:A-170, submittal_log:SUB-12, submittal_log:SUB-14, submittal_log:SUB-15, submittal_log:SUB-17, submittal_log:SUB-19, submittal_log:SUB-21
+doc:project_notes.md#L3, doc:project_notes.md#L4, doc:rfq_480v.md#L4, history:chiller, history:switchboard, history:transformer, history:ups, po:PO-2003, po:PO-2004, po:PO-2005, po:PO-2006, schedule:A-140, schedule:A-150, schedule:A-160, schedule:A-170, submittal_log:SUB-12, submittal_log:SUB-14, submittal_log:SUB-15, submittal_log:SUB-17, submittal_log:SUB-19, submittal_log:SUB-21

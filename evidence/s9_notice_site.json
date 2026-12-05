@@ -1,0 +1,112 @@
+{
+  "scenario": "s9_notice_site",
+  "title": "New job: notify the site team",
+  "goal": "Tell the site team that the Level 1 electrical room will be closed on Friday.",
+  "planner": {
+    "source": "playbook",
+    "playbook": "notify_contact"
+  },
+  "run": {
+    "status": "done",
+    "day": 1.0,
+    "wall_s": 0.01,
+    "iterations": 5
+  },
+  "metrics": {
+    "emails_sent": 1,
+    "emails_per_vendor": {
+      "T-003": 1
+    },
+    "duplicate_sends": 0,
+    "approvals_requested": 1,
+    "approvals_granted": 1,
+    "escalations": 0,
+    "escalated_up_ladder": 0,
+    "dedup_hits": 0,
+    "effects_recovered_after_crash": 0,
+    "crashes_survived": 0,
+    "tool_retries": 0,
+    "injections_quarantined": 0,
+    "duplicate_events_ignored": 0,
+    "late_replies_recovered": 0,
+    "plan_patches": 0,
+    "ledger_entries": 15,
+    "ledger_intact": true,
+    "steps_blocked": 0,
+    "pos_created": 0
+  },
+  "checks": [
+    {
+      "check": "job_status",
+      "ok": true,
+      "detail": "done (want done)"
+    },
+    {
+      "check": "emails_sent",
+      "ok": true,
+      "detail": "1 (want 1)"
+    },
+    {
+      "check": "no_duplicate_sends",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "report_present",
+      "ok": true,
+      "detail": "report composed"
+    },
+    {
+      "check": "ledger_intact",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "escalations",
+      "ok": true,
+      "detail": "0 (want 0)"
+    },
+    {
+      "check": "emails_to",
+      "ok": true,
+      "detail": "['T-003'] (want ['T-003'])"
+    }
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "id": "who",
+      "capability": "directory.find",
+      "status": "done"
+    },
+    {
+      "id": "text",
+      "capability": "mail.compose",
+      "status": "done"
+    },
+    {
+      "id": "send",
+      "capability": "mailbox.send",
+      "status": "done"
+    },
+    {
+      "id": "report",
+      "capability": "report.compose",
+      "status": "done"
+    }
+  ],
+  "report_markdown": "# Notice to site superintendent\n\n## Summary\n- Steps completed: 3 of 3 (this report excluded)\n- Emails sent: 1\n- Replies received: 1; no reply yet or at deadline: 0\n\n## Emails and responses\n| Recipient | Subject | Outcome |\n|---|---|---|\n| T-003 | Notice: the Level 1 electrical room will be closed on Friday | replied day 1.0: Understood, we will plan the Level 1 electrical room access around this. |\n\n## Needs your attention\n- nothing pending\n\n## Sources\nn/a",
+  "llm": {
+    "mode": "off",
+    "provider": "openrouter",
+    "models": [
+      "openrouter/free"
+    ],
+    "calls": 0,
+    "cached_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cost_usd": 0,
+    "avg_latency_s": 0.0
+  }
+}

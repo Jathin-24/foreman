@@ -1,5 +1,84 @@
 [
   {
+    "scenario": "s10_delivery_dates",
+    "title": "New job: firm delivery dates from every vendor",
+    "passed": true,
+    "metrics": {
+      "emails_sent": 4,
+      "emails_per_vendor": {
+        "V-003": 1,
+        "V-004": 1,
+        "V-005": 1,
+        "V-007": 1
+      },
+      "duplicate_sends": 0,
+      "approvals_requested": 4,
+      "approvals_granted": 4,
+      "escalations": 1,
+      "escalated_up_ladder": 0,
+      "dedup_hits": 0,
+      "effects_recovered_after_crash": 0,
+      "crashes_survived": 0,
+      "tool_retries": 0,
+      "injections_quarantined": 0,
+      "duplicate_events_ignored": 0,
+      "late_replies_recovered": 0,
+      "plan_patches": 1,
+      "ledger_entries": 55,
+      "ledger_intact": true,
+      "steps_blocked": 0,
+      "pos_created": 0
+    },
+    "run": {
+      "status": "done",
+      "day": 3.0,
+      "wall_s": 0.04,
+      "iterations": 11
+    },
+    "planner": {
+      "source": "playbook",
+      "playbook": "po_delivery_dates"
+    }
+  },
+  {
+    "scenario": "s11_cannot_do_part",
+    "title": "Edge: part of the request has no tool",
+    "passed": true,
+    "metrics": {
+      "emails_sent": 0,
+      "emails_per_vendor": {},
+      "duplicate_sends": 0,
+      "approvals_requested": 0,
+      "approvals_granted": 0,
+      "escalations": 0,
+      "escalated_up_ladder": 0,
+      "dedup_hits": 0,
+      "effects_recovered_after_crash": 0,
+      "crashes_survived": 0,
+      "tool_retries": 0,
+      "injections_quarantined": 0,
+      "duplicate_events_ignored": 0,
+      "late_replies_recovered": 0,
+      "plan_patches": 0,
+      "ledger_entries": 13,
+      "ledger_intact": true,
+      "steps_blocked": 0,
+      "pos_created": 0
+    },
+    "run": {
+      "status": "done",
+      "day": 0.0,
+      "wall_s": 0.0,
+      "iterations": 1
+    },
+    "planner": {
+      "source": "playbook",
+      "playbook": "investigate_and_report",
+      "note": "Unrecognised job type: running read-only investigation; no irreversible actions.",
+      "coverage_note": "This request includes an action I have no tool for ('reschedule'), and sending a message about something I did not do would be misleading, so this job is limited to a read-only investigation (schedule, open orders, late submittals, project documents). Nothing is sent or changed. Turn on the AI planner, or rephrase using a supported job (chase submittals, order a package, chase PO acknowledgements or delivery dates, send an RFI or a notice to a named role), to have Amber take action."
+    }
+  },
+  {
     "scenario": "s1_late_submittals",
     "title": "1.1 Amber Computer: chase late submittals",
     "passed": true,
@@ -32,7 +111,7 @@
     "run": {
       "status": "done",
       "day": 3.0,
-      "wall_s": 0.09,
+      "wall_s": 0.04,
       "iterations": 12
     },
     "planner": {
@@ -62,7 +141,7 @@
       "duplicate_events_ignored": 0,
       "late_replies_recovered": 0,
       "plan_patches": 1,
-      "ledger_entries": 34,
+      "ledger_entries": 36,
       "ledger_intact": true,
       "steps_blocked": 0,
       "pos_created": 1
@@ -70,7 +149,7 @@
     "run": {
       "status": "done",
       "day": 1.0,
-      "wall_s": 0.05,
+      "wall_s": 0.02,
       "iterations": 6
     },
     "planner": {
@@ -111,7 +190,7 @@
     "run": {
       "status": "done",
       "day": 6.0,
-      "wall_s": 0.12,
+      "wall_s": 0.05,
       "iterations": 24
     },
     "planner": {
@@ -147,13 +226,14 @@
     "run": {
       "status": "done",
       "day": 0.0,
-      "wall_s": 0.02,
+      "wall_s": 0.0,
       "iterations": 1
     },
     "planner": {
       "source": "playbook",
       "playbook": "investigate_and_report",
-      "note": "Unrecognised job type: running read-only investigation; no irreversible actions."
+      "note": "Unrecognised job type: running read-only investigation; no irreversible actions.",
+      "coverage_note": "This request was not matched to a job type I can plan offline, so this job is limited to a read-only investigation (schedule, open orders, late submittals, project documents). Nothing is sent or changed. Turn on the AI planner, or rephrase using a supported job (chase submittals, order a package, chase PO acknowledgements or delivery dates, send an RFI or a notice to a named role), to have Amber take action."
     }
   },
   {
@@ -176,15 +256,15 @@
       "duplicate_events_ignored": 0,
       "late_replies_recovered": 0,
       "plan_patches": 1,
-      "ledger_entries": 24,
+      "ledger_entries": 25,
       "ledger_intact": true,
-      "steps_blocked": 2,
+      "steps_blocked": 3,
       "pos_created": 0
     },
     "run": {
       "status": "halted",
       "day": 0.0,
-      "wall_s": 0.04,
+      "wall_s": 0.01,
       "iterations": 2
     },
     "planner": {
@@ -220,12 +300,127 @@
     "run": {
       "status": "needs_human",
       "day": 0.0,
-      "wall_s": 0.03,
+      "wall_s": 0.01,
       "iterations": 2
     },
     "planner": {
       "source": "playbook",
       "playbook": "conductor_package"
+    }
+  },
+  {
+    "scenario": "s7_po_acknowledgements",
+    "title": "New job: chase unacknowledged purchase orders",
+    "passed": true,
+    "metrics": {
+      "emails_sent": 2,
+      "emails_per_vendor": {
+        "V-003": 1,
+        "V-004": 1
+      },
+      "duplicate_sends": 0,
+      "approvals_requested": 2,
+      "approvals_granted": 2,
+      "escalations": 1,
+      "escalated_up_ladder": 0,
+      "dedup_hits": 0,
+      "effects_recovered_after_crash": 0,
+      "crashes_survived": 0,
+      "tool_retries": 0,
+      "injections_quarantined": 0,
+      "duplicate_events_ignored": 0,
+      "late_replies_recovered": 0,
+      "plan_patches": 1,
+      "ledger_entries": 33,
+      "ledger_intact": true,
+      "steps_blocked": 0,
+      "pos_created": 0
+    },
+    "run": {
+      "status": "done",
+      "day": 3.0,
+      "wall_s": 0.02,
+      "iterations": 11
+    },
+    "planner": {
+      "source": "playbook",
+      "playbook": "chase_po_acknowledgements"
+    }
+  },
+  {
+    "scenario": "s8_rfi_architect",
+    "title": "New job: RFI to the architect",
+    "passed": true,
+    "metrics": {
+      "emails_sent": 1,
+      "emails_per_vendor": {
+        "T-001": 1
+      },
+      "duplicate_sends": 0,
+      "approvals_requested": 1,
+      "approvals_granted": 1,
+      "escalations": 0,
+      "escalated_up_ladder": 0,
+      "dedup_hits": 0,
+      "effects_recovered_after_crash": 0,
+      "crashes_survived": 0,
+      "tool_retries": 0,
+      "injections_quarantined": 0,
+      "duplicate_events_ignored": 0,
+      "late_replies_recovered": 0,
+      "plan_patches": 0,
+      "ledger_entries": 19,
+      "ledger_intact": true,
+      "steps_blocked": 0,
+      "pos_created": 0
+    },
+    "run": {
+      "status": "done",
+      "day": 2.0,
+      "wall_s": 0.01,
+      "iterations": 7
+    },
+    "planner": {
+      "source": "playbook",
+      "playbook": "rfi_to_contact"
+    }
+  },
+  {
+    "scenario": "s9_notice_site",
+    "title": "New job: notify the site team",
+    "passed": true,
+    "metrics": {
+      "emails_sent": 1,
+      "emails_per_vendor": {
+        "T-003": 1
+      },
+      "duplicate_sends": 0,
+      "approvals_requested": 1,
+      "approvals_granted": 1,
+      "escalations": 0,
+      "escalated_up_ladder": 0,
+      "dedup_hits": 0,
+      "effects_recovered_after_crash": 0,
+      "crashes_survived": 0,
+      "tool_retries": 0,
+      "injections_quarantined": 0,
+      "duplicate_events_ignored": 0,
+      "late_replies_recovered": 0,
+      "plan_patches": 0,
+      "ledger_entries": 15,
+      "ledger_intact": true,
+      "steps_blocked": 0,
+      "pos_created": 0
+    },
+    "run": {
+      "status": "done",
+      "day": 1.0,
+      "wall_s": 0.01,
+      "iterations": 5
+    },
+    "planner": {
+      "source": "playbook",
+      "playbook": "notify_contact"
     }
   }
 ]

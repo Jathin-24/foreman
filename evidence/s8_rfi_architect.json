@@ -1,0 +1,117 @@
+{
+  "scenario": "s8_rfi_architect",
+  "title": "New job: RFI to the architect",
+  "goal": "Draft an RFI to the architect about the short-circuit rating on the 480 V switchgear and send it.",
+  "planner": {
+    "source": "playbook",
+    "playbook": "rfi_to_contact"
+  },
+  "run": {
+    "status": "done",
+    "day": 2.0,
+    "wall_s": 0.01,
+    "iterations": 7
+  },
+  "metrics": {
+    "emails_sent": 1,
+    "emails_per_vendor": {
+      "T-001": 1
+    },
+    "duplicate_sends": 0,
+    "approvals_requested": 1,
+    "approvals_granted": 1,
+    "escalations": 0,
+    "escalated_up_ladder": 0,
+    "dedup_hits": 0,
+    "effects_recovered_after_crash": 0,
+    "crashes_survived": 0,
+    "tool_retries": 0,
+    "injections_quarantined": 0,
+    "duplicate_events_ignored": 0,
+    "late_replies_recovered": 0,
+    "plan_patches": 0,
+    "ledger_entries": 19,
+    "ledger_intact": true,
+    "steps_blocked": 0,
+    "pos_created": 0
+  },
+  "checks": [
+    {
+      "check": "job_status",
+      "ok": true,
+      "detail": "done (want done)"
+    },
+    {
+      "check": "emails_sent",
+      "ok": true,
+      "detail": "1 (want 1)"
+    },
+    {
+      "check": "no_duplicate_sends",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "report_present",
+      "ok": true,
+      "detail": "report composed"
+    },
+    {
+      "check": "ledger_intact",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "escalations",
+      "ok": true,
+      "detail": "0 (want 0)"
+    },
+    {
+      "check": "emails_to",
+      "ok": true,
+      "detail": "['T-001'] (want ['T-001'])"
+    }
+  ],
+  "passed": true,
+  "steps": [
+    {
+      "id": "ctx",
+      "capability": "doc.search",
+      "status": "done"
+    },
+    {
+      "id": "who",
+      "capability": "directory.find",
+      "status": "done"
+    },
+    {
+      "id": "text",
+      "capability": "mail.compose",
+      "status": "done"
+    },
+    {
+      "id": "send",
+      "capability": "mailbox.send",
+      "status": "done"
+    },
+    {
+      "id": "report",
+      "capability": "report.compose",
+      "status": "done"
+    }
+  ],
+  "report_markdown": "# RFI to architect\n\n## Summary\n- Steps completed: 4 of 4 (this report excluded)\n- Emails sent: 1\n- Replies received: 1; no reply yet or at deadline: 0\n\n## Emails and responses\n| Recipient | Subject | Outcome |\n|---|---|---|\n| T-001 | RFI: the short-circuit rating on the 480 V switchgear | replied day 2.0: RFI received and logged. We will issue a written clarification by 2026-12-09. (date given: 2026-12-09) |\n\n## Reference documents consulted\n- doc:26_13_00_switchgear.md#L3: 26 13 00 \u00a72.2.A Short-circuit rating: >= 65 kA\n\n## Needs your attention\n- nothing pending\n\n## Sources\ndoc:26_13_00_switchgear.md#L1, doc:26_13_00_switchgear.md#L3, doc:26_13_00_switchgear.md#L4, doc:rfq_480v.md#L1",
+  "llm": {
+    "mode": "off",
+    "provider": "openrouter",
+    "models": [
+      "openrouter/free"
+    ],
+    "calls": 0,
+    "cached_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cost_usd": 0,
+    "avg_latency_s": 0.0
+  }
+}

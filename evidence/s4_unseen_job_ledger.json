@@ -66,6 +66,7 @@
     }
    ],
    "planner": {
+    "coverage_note": "This request was not matched to a job type I can plan offline, so this job is limited to a read-only investigation (schedule, open orders, late submittals, project documents). Nothing is sent or changed. Turn on the AI planner, or rephrase using a supported job (chase submittals, order a package, chase PO acknowledgements or delivery dates, send an RFI or a notice to a named role), to have Amber take action.",
     "note": "Unrecognised job type: running read-only investigation; no irreversible actions.",
     "playbook": "investigate_and_report",
     "source": "playbook"
@@ -192,8 +193,7 @@
    "sources": [
     "doc:project_notes.md#L3",
     "doc:project_notes.md#L4",
-    "doc:project_notes.md#L5",
-    "doc:project_notes.md#L6"
+    "doc:rfq_480v.md#L4"
    ],
    "step": "docs"
   }
@@ -345,8 +345,7 @@
    "sources": [
     "doc:project_notes.md#L3",
     "doc:project_notes.md#L4",
-    "doc:project_notes.md#L5",
-    "doc:project_notes.md#L6",
+    "doc:rfq_480v.md#L4",
     "history:chiller",
     "history:switchboard",
     "history:transformer",

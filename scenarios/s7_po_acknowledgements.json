@@ -1,0 +1,26 @@
+{
+ "id": "s7_po_acknowledgements",
+ "title": "New job: chase unacknowledged purchase orders",
+ "track": "1.1",
+ "goal": "Find which purchase orders have no vendor acknowledgement and email those vendors asking for confirmation.",
+ "max_days": 10,
+ "events": [],
+ "expect": {
+  "job_status": "done",
+  "emails_sent": 2,
+  "emails_to": [
+   "V-003",
+   "V-004"
+  ],
+  "duplicate_sends": 0,
+  "report_present": true,
+  "ledger_intact": true,
+  "po_acknowledged": [
+   "PO-2004"
+  ],
+  "po_not_acknowledged": [
+   "PO-2006"
+  ],
+  "escalations": 1
+ }
+}

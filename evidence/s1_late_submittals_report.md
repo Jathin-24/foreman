@@ -3,7 +3,7 @@
 ## Summary
 - Steps completed: 17 of 17 (this report excluded)
 - Emails sent: 4
-- Vendor replies received: 3; no reply yet or at deadline: 1
+- Replies received: 3; no reply yet or at deadline: 1
 
 ## Overdue submittals
 | ID | Item | Vendor | Days late |
@@ -15,12 +15,12 @@
 | SUB-17 | Air-cooled chiller 1200 ton | V-005 | 8 |
 
 ## Emails and responses
-| Vendor | Subject | Outcome |
+| Recipient | Subject | Outcome |
 |---|---|---|
 | V-003 | Overdue submittals on Project Alpha: SUB-19 | no reply |
-| V-004 | Overdue submittals on Project Alpha: SUB-14, SUB-15 | replied day 1.0: promised 2026-12-10 |
-| V-005 | Overdue submittals on Project Alpha: SUB-17 | replied day 3.0: promised 2026-12-09 |
-| V-007 | Overdue submittals on Project Alpha: SUB-12 | replied day 2.0: promised 2026-12-14 |
+| V-004 | Overdue submittals on Project Alpha: SUB-14, SUB-15 | replied day 1.0: Apologies for the delay. Revised SUB-14, SUB-15 will be sent by 2026-12-10. (date given: 2026-12-10) |
+| V-005 | Overdue submittals on Project Alpha: SUB-17 | replied day 3.0: Understood. SUB-17 will be resubmitted on 2026-12-09. (date given: 2026-12-09) |
+| V-007 | Overdue submittals on Project Alpha: SUB-12 | replied day 2.0: Thanks for the reminder. We will resubmit SUB-12 by 2026-12-14. (date given: 2026-12-14) |
 
 ## Schedule risk (ranked, P50 / P90 arrival)
 | Order | Item | Level | Arrival P50 | Arrival P90 | Latest start | Project delay P50 (d) | Confidence |

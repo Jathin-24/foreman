@@ -1,14 +1,14 @@
 # 480 V switchgear package: award recommendation and order
 
 ## Summary
-- Steps completed: 11 of 11 (this report excluded)
+- Steps completed: 12 of 12 (this report excluded)
 - Emails sent: 1
-- Vendor replies received: 1; no reply yet or at deadline: 0
+- Replies received: 1; no reply yet or at deadline: 0
 
 ## Emails and responses
-| Vendor | Subject | Outcome |
+| Recipient | Subject | Outcome |
 |---|---|---|
-| V-001 | Purchase order PO-2007 for 480 V switchgear package | replied day 1.0: promised no date given |
+| V-001 | Purchase order PO-2007 for 480 V switchgear package | replied day 1.0: Purchase order PO-2007 received and acknowledged. Production slot confirmation to follow. |
 
 ## Bid leveling
 | Vendor | Bid | Excluded scope | Adjusted | Flags |
@@ -29,17 +29,18 @@
 - bid_leveler ranked V-003 first on price, but it is blocked: spec evidence incomplete for 26 13 00 §2.5.C (Arc-flash mitigation): Cobalt CX-480 datasheet rev A (synthetic) (parameter not found). Award moved to V-001.
 - Requested order-by date 2027-03-15 is later than the latest viable order date 2027-01-06 for V-001 (P50). Order now to hold A-150.
 
+## Purchase order records updated
+- PO-2007: marked acknowledged
+
 ## Order
 - PO-2007 placed with V-001 for 1,020,000 on 2026-12-02 (approved by a person).
 
 ## Reference documents consulted
 - doc:rfq_480v.md#L1: # RFQ-480V-01 - 480 V switchgear package (synthetic)
 - doc:26_13_00_switchgear.md#L1: # Spec 26 13 00 - 480 V Switchgear (synthetic)
-- doc:rfq_480v.md#L3: Scope items S1-S9 must be priced. Bidders must state exclusions explicitly.
-- doc:rfq_480v.md#L4: Award recommendation must consider spec compliance (26 13 00), budget and delivery against activity A-150.
 
 ## Needs your attention
 - nothing pending
 
 ## Sources
-bid:V-001, bid:V-002, bid:V-003, doc:26_13_00_switchgear.md#L1, doc:rfq_480v.md#L1, doc:rfq_480v.md#L3, doc:rfq_480v.md#L4, history:switchgear, rfq:RFQ-480V-01, schedule:A-150, scope_adders, spec:26_13_00
+bid:V-001, bid:V-002, bid:V-003, doc:26_13_00_switchgear.md#L1, doc:rfq_480v.md#L1, doc:rfq_480v.md#L3, doc:rfq_480v.md#L4, history:switchgear, po:PO-2007, rfq:RFQ-480V-01, schedule:A-150, scope_adders, spec:26_13_00
