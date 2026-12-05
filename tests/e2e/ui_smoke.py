@@ -108,7 +108,7 @@ with sync_playwright() as p:
     # 7. injection attempt is quarantined, not obeyed
     page.click('[data-act="sim-inject"]')
     page.click('[data-act="sim-mail"]')
-    page.wait_for_selector("#needs .need.esc, #needs .need", timeout=6000)
+    page.get_by_text("Suspicious message from V-003 quarantined", exact=False).wait_for(timeout=6000)
     check("quarantined" in page.inner_text("#needs").lower() or "suspicious" in page.inner_text("#needs").lower(), "suspicious vendor message is quarantined for a person")
 
     # 8. other themes and sizes
